@@ -1,12 +1,29 @@
-# Relaydesk Hub
+# Relaydesk Hub · مدیریت تونل
 
-A bilingual, single-operator web and macOS app for managing a pair of servers you own. Open **Guide** at the top of the app for ten sections with examples, from domain setup through client import and troubleshooting. Switch languages inside the guide to keep your place.
+**Manage VLESS, WireGuard and OpenVPN across two servers you own.** Review SSH fingerprints, reserve available ports and collect your subscription QR or client profile from a private workspace. Switch between English and فارسی at any step.
+
+[Open the web Hub](https://proxy.nsip.cam/) · [Download for macOS](https://github.com/AmirNaderi1997/proxyHUB/releases/download/v2.0.0/Relaydesk-2.0-macOS-arm64.zip) · [Download for Debian & Ubuntu](https://github.com/AmirNaderi1997/proxyHUB/releases/download/v2.0.0/relaydesk_2.0_amd64.deb) · [Install notes and checksums](https://github.com/AmirNaderi1997/proxyHUB/releases/tag/v2.0.0)
+
+![Relaydesk sign-in screen and desktop downloads](docs/relaydesk.png)
+
+## Choose where to run it
+
+| Edition | Getting started |
+| --- | --- |
+| Hosted web | Ask the operator for a private invitation. Open **Create account** and redeem it within 24 hours. |
+| macOS 14+ | Apple silicon. The app is ad-hoc signed and unnotarized. See the release notes before installing. |
+| Debian 12+ and Ubuntu 24.04+ | One amd64 package. Launch **Relaydesk Hub** or run `relaydesk` as a regular user. |
+| Self-hosted | Run the source or Docker setup below. The first username is `operator`. |
+
+Accounts are local to each installation. The operator can generate a one-time code with **Invite**. Use **Guide** for ten sections covering DNS, host checks, client import and troubleshooting. Desktop builds omit two optional transport binaries.
+
+If Relaydesk helped you, star this repository to find it again. Report reproducible issues with the OS, client and step number. Keep real hostnames, passwords, private keys, QR codes and links out of reports.
 
 <div dir="rtl" lang="fa">
 
 ## راهنمای فارسی
 
-برای خواندن راهنما نیازی به ورود ندارید. برنامه را اجرا کنید، «فارسی» و سپس «راهنما» را بزنید. اگر لینک اشتراک، کد QR یا فایل دارید، بخش ۷ یا ۸ را بخوانید. برای ساخت اتصال جدید از بخش ۱ شروع کنید. اطلاعات ورود به سرور و لینک اشتراک را در گیت‌هاب منتشر نکنید.
+برای ثبت‌نام در سایت از مدیر کد دعوت یک‌بارمصرف بگیرید. این کد تا ۲۴ ساعت معتبر است. حساب نسخهٔ محلی از سایت جداست. برای خواندن راهنما نیازی به ورود ندارید. برنامه را اجرا کنید، «فارسی» و سپس «راهنما» را بزنید. اگر لینک اشتراک، کد QR یا فایل دارید، بخش ۷ یا ۸ را بخوانید. برای ساخت اتصال جدید از بخش ۱ شروع کنید. اطلاعات ورود به سرور و لینک اشتراک را در گیت‌هاب منتشر نکنید.
 
 </div>
 
@@ -31,6 +48,8 @@ Use only authorized hosts. Check the SSH host key fingerprints against your prov
 Native reverse, BackPack, both routes together, Music, WARP, WireGuard and OpenVPN TCP/UDP are available in the source build. WARP needs a preconfigured exit. Rakhsh and C-Tunnel require [separately supplied assets](tunnel_app/assets/README.txt). Client files and subscription URLs are private credentials. Always test on the intended device.
 
 ## macOS and tests
+
+For a Debian package, run `bash linux/build.sh` in a clean Debian 12 amd64 environment with binutils, dpkg, PyInstaller and the pinned dependencies. The result is under `.private/linux`.
 
 With Swift command line tools, uv and the virtual environment above on Apple silicon, run `bash mac/build.sh`. The locally signed, unnotarized app is in `.private/hub-build/Relaydesk Hub.app`. Quit the browser server first if it uses the same port.
 

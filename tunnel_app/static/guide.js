@@ -9,10 +9,12 @@ function openGuide() {
        "کد QR، لینک یا فایل دارید؟ مستقیم به بخش ۷ یا ۸ بروید. فقط کسی که تونل را می‌سازد باید فرم سرورها را پر کند."],
       ["For setup, use two servers you manage. Your device connects to the Iran server first. The foreign server connects to the internet for you. Each needs its own address, domain name and login.",
        "برای راه‌اندازی به دو سرور تحت مدیریت خودتان نیاز دارید. دستگاه شما ابتدا به سرور ایران وصل می‌شود و از طریق سرور خارج به اینترنت می‌رسد. برای هر سرور، آدرس، نام دامنه و اطلاعات ورود جداگانه لازم است."],
-      ["Check the site address and HTTPS lock before entering anything. Use the operator password from the person who runs this Hub. On a local Mac installation, choose Show Web Password File in the app menu. That password only opens your local copy.",
-       "پیش از ورود، آدرس سایت و اتصال امن HTTPS را بررسی کنید. رمز مدیر را از مسئول همین سایت بگیرید. در نسخهٔ محلی مک، گزینهٔ Show Web Password File در منوی برنامه فقط رمز نسخهٔ محلی را نشان می‌دهد."],
-      ["Sign in and select New tunnel. Use Guide to reopen this guide without clearing the form. Never share the operator password. It opens all saved deployments.",
-       "روی «ورود» و سپس «تونل جدید» بزنید. با دکمهٔ «راهنما» می‌توانید بدون پاک شدن فرم به راهنما برگردید. رمز مدیر را به کسی ندهید. با این رمز همهٔ سوابق نصب در دسترس است."]
+      ["On the hosted site, check HTTPS and choose Create account. Get a single-use invitation from the operator. Within 24 hours enter your code, username and a unique password of at least 16 characters. Save it in your password manager. There is no email reset.",
+       "در سایت، HTTPS را بررسی و «ساخت حساب» را انتخاب کنید. از مدیر کد دعوت یک‌بارمصرف بگیرید. تا ۲۴ ساعت کد، نام کاربری و رمز اختصاصی حداقل ۱۶ نویسه‌ای را وارد کنید. رمز را در برنامهٔ مدیریت رمز ذخیره کنید. بازیابی با ایمیل وجود ندارد."],
+      ["The operator signs in as operator and selects Invite, then Generate invitation. Share only the code privately. Local installations have independent accounts. On Mac use Show Web Password File for the local operator. On Linux read the file path shown at startup.",
+       "مدیر با نام operator وارد می‌شود و «دعوت» و سپس «ساخت کد دعوت» را می‌زند. فقط کد را خصوصی بفرستید. حساب‌های محلی مستقل‌اند. در مک برای رمز مدیر محلی Show Web Password File را بزنید. در لینوکس فایل نشان‌داده‌شده در ابتدای اجرا را بخوانید."],
+      ["Sign in and select New tunnel. Use Guide to reopen this guide without clearing the form. Your account shows only your deployments.",
+       "روی «ورود» و سپس «تونل جدید» بزنید. با دکمهٔ «راهنما» می‌توانید بدون پاک شدن فرم به راهنما برگردید. فقط سوابق نصب حساب خود را می‌بینید."]
     ],
     [
       ["Collect the server details", "اطلاعات دو سرور را پیدا کنید"],
@@ -94,8 +96,8 @@ function openGuide() {
     ],
     [
       ["When something goes wrong", "اگر مشکلی پیش آمد"],
-      ["Sign-in failed? Check that you used this Hub’s operator password. After five failed attempts wait five minutes. DNS error? Check the two A records in step 3. If an old answer persists, wait for the DNS cache to update.",
-       "ورود ناموفق بود؟ رمز مدیر همین هاب را بررسی کنید. پس از پنج تلاش ناموفق پنج دقیقه صبر کنید. خطای DNS دارید؟ دو رکورد A بخش ۳ را بررسی کنید. اگر هنوز آدرس قبلی دیده می‌شود صبر کنید تا حافظهٔ موقت DNS تازه شود."],
+      ["Sign-in failed? Check that you used your username and password for this Hub. After five failed attempts wait five minutes. DNS error? Check the two A records in step 3. If an old answer persists, wait for the DNS cache to update.",
+       "ورود ناموفق بود؟ نام کاربری و رمز حساب همین هاب را بررسی کنید. پس از پنج تلاش ناموفق پنج دقیقه صبر کنید. خطای DNS دارید؟ دو رکورد A بخش ۳ را بررسی کنید. اگر هنوز آدرس قبلی دیده می‌شود صبر کنید تا حافظهٔ موقت DNS تازه شود."],
       ["SSH timed out? Check that both machines are running and their SSH ports allow this Hub. For an authentication error, confirm root access, the private key and its passphrase with the host. Do not send passwords in support tickets.",
        "مهلت SSH تمام شد؟ روشن بودن هر دو سرور و مجاز بودن اتصال هاب به پورت SSH را بررسی کنید. برای خطای ورود، امکان دسترسی root، کلید خصوصی و عبارت عبور را با میزبان بررسی کنید. در تیکت پشتیبانی رمز نفرستید."],
       ["Installation stopped? Open Deployments before retrying. Note the failed step, time and error without secrets. A failed install may leave packages or files behind. If the server is unreachable, use the hosting console and ask for help before starting again.",

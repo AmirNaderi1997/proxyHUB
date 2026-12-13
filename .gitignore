@@ -15,3 +15,6 @@ __pycache__/
 operator-access.txt
 tunnel_app/assets/rakhsh
 tunnel_app/assets/ctunnel-engine
+*.sqlite3*
+*.deb
+*.zip

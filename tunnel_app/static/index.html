@@ -3,6 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Manage VLESS, WireGuard and OpenVPN on your own servers. Get Relaydesk Hub for macOS, Debian and Ubuntu, with a guide in English and Persian.">
+    <meta property="og:title" content="Relaydesk Hub · Two servers, one private route">
+    <meta property="og:description" content="Manage your own servers from the web or your desktop. Includes a bilingual setup guide.">
+    <meta property="og:image" content="https://proxy.nsip.cam/static/landscape.webp">
     <title>Relaydesk · Tunnel hub</title>
     <link rel="icon" href="/static/mark.svg" />
     <link rel="preload" href="/static/landscape.webp" as="image" />
@@ -13,7 +17,18 @@
   </head>
   <body>
     <header></header>
-    <main><div id="view"></div></main>
+    <main><div id="view"></div>
+      <section id="get-app" aria-labelledby="desktop-title">
+        <div class="downloads">
+          <h2 id="desktop-title" data-en="Run Relaydesk locally" data-fa="اجرای محلی رله‌دسک">Run Relaydesk locally</h2>
+          <a href="https://proxy.nsip.cam/downloads/Relaydesk-2.0-macOS-arm64.zip"><strong>macOS</strong><small>14+ · Apple silicon</small></a>
+          <a href="https://proxy.nsip.cam/downloads/relaydesk_2.0_amd64.deb"><strong>Debian / Ubuntu</strong><small>12+ / 24.04+ · amd64</small></a>
+          <a class="source" href="https://github.com/AmirNaderi1997/proxyHUB" target="_blank" rel="noopener noreferrer"><strong dir="ltr">☆ GitHub</strong><small data-en="Source &amp; stars" data-fa="کد و ستاره">Source &amp; stars</small></a>
+        </div>
+        <div class="notes"><span data-en="Local accounts are independent. The Mac app is not notarized." data-fa="حساب‌های محلی مستقل‌اند. نسخهٔ مک تأیید رسمی اپل ندارد.">Local accounts are independent. The Mac app is not notarized.</span>
+        <a href="https://github.com/AmirNaderi1997/proxyHUB/releases/tag/v2.0.0" data-en="Install steps &amp; checksums" data-fa="روش نصب و بررسی فایل‌ها">Install steps &amp; checksums</a></div>
+      </section>
+    </main>
     <div id="error" role="alert" hidden></div>
     <dialog id="modal" aria-labelledby="modal-title"></dialog>
   </body>

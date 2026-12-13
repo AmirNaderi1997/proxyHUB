@@ -4,7 +4,6 @@ from contextlib import asynccontextmanager
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import fcntl
-import hashlib
 import hmac
 import io
 import json
@@ -24,6 +23,7 @@ from pydantic import ValidationError
 import qrcode
 import qrcode.image.svg
 
+from .accounts import Accounts, username
 from .deployment import Deployer, STAGES
 from .security import DeploymentError, Pair, inspect_key, resolve_server
 
@@ -44,30 +44,32 @@ class State:
             fcntl.flock(self.process_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise RuntimeError('Relaydesk requires exactly one worker per data directory.') from None
-        key_path = self.directory / 'encryption.key'
+        key_path = Path(os.environ.get('RELAYDESK_KEY_FILE', self.directory / 'encryption.key'))
+        if os.getenv('RELAYDESK_KEY_FILE') and not key_path.is_file():
+            raise RuntimeError('Missing external encryption key.')
         if not key_path.exists():
             key_path.write_bytes(Fernet.generate_key())
-        key_path.chmod(0o600)
+        if not os.getenv('RELAYDESK_KEY_FILE'):
+            key_path.chmod(0o600)
         self.cipher = Fernet(key_path.read_bytes())
         access = self.directory / 'operator-access.txt'
-        if not password:
+        database = self.directory / 'accounts.sqlite3'
+        if not database.exists() and not password:
             if access.exists():
                 password = access.read_text().strip()
             else:
                 password = secrets.token_urlsafe(24)
                 access.write_text(password + '\n')
-        if len(password) < 16:
-            raise RuntimeError('RELAYDESK_PASSWORD must contain at least 16 characters.')
         if access.exists():
             access.chmod(0o600)
-        self.salt = os.urandom(16)
-        self.password_hash = hashlib.scrypt(password.encode(), salt=self.salt, n=16384, r=8, p=1)
+        self.accounts = Accounts(database, password)
         self.lock = threading.RLock()
         self.jobs, self.pending, self.sessions = {}, {}, {}
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='relaydesk')
         self.login_attempts = []
         for path in self.directory.glob('job-*.enc'):
             job = json.loads(self.cipher.decrypt(path.read_bytes()))
+            job.setdefault('owner', 'operator')
             if job['status'] in ('running', 'queued'):
                 job['status'] = 'interrupted'
                 job['error'] = 'The app restarted during deployment. Inspect both VPSs before starting again; credentials were discarded.'
@@ -86,10 +88,10 @@ class State:
     def prune(self):
         with self.lock:
             t = time.monotonic()
-            for key in list(self.pending):
-                if self.pending[key]['expires'] < t:
-                    del self.pending[key]
             self.sessions = {key: value for key, value in self.sessions.items() if value['expires'] > t}
+            for key in list(self.pending):
+                if self.pending[key]['expires'] <= t or self.pending[key]['owner'] not in self.sessions:
+                    del self.pending[key]
 
     def active(self):
         return any(j['status'] in ('queued', 'running') for j in self.jobs.values())
@@ -150,6 +152,7 @@ def create_app(directory=None, password=None, origins=None):
 
     app = FastAPI(title='Relaydesk', docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     app.state.manager = state
+    auth_gate = asyncio.Lock()
 
     @app.middleware('http')
     async def protection(request, call_next):
@@ -190,38 +193,64 @@ def create_app(directory=None, password=None, origins=None):
     def get_session(request: Request):
         try:
             _, value = session(request)
-            return {'authenticated': True, 'csrf': value['csrf']}
+            return {'authenticated': True, 'csrf': value['csrf'], 'username': value['username']}
         except HTTPException:
             return {'authenticated': False}
 
+    @app.post('/api/invitations')
+    def invite(request: Request):
+        _, user = session(request, True)
+        if user['username'] != 'operator':
+            raise HTTPException(403, 'Operator access required.')
+        return {'code': state.accounts.invite()}
+
+    @app.post('/api/signup')
     @app.post('/api/login')
     async def login(request: Request):
-        with state.lock:
-            state.login_attempts = [at for at in state.login_attempts if at > time.monotonic() - 300]
-            if len(state.login_attempts) >= 5:
-                raise HTTPException(429, 'Too many sign-in attempts. Try again in five minutes.')
-            state.login_attempts.append(time.monotonic())
+        signup = request.url.path == '/api/signup'
         try:
             payload = await request.json()
             if not isinstance(payload, dict):
                 raise ValueError()
+            name = username(payload.get('username', '' if signup else 'operator'))
             supplied = payload.get('password', '')
-            if not isinstance(supplied, str) or len(supplied) > 256:
+            code = payload.get('code', '')
+            if not isinstance(supplied, str) or len(supplied) > 256 or not isinstance(code, str):
                 raise ValueError()
-        except (ValueError, AttributeError):
-            raise HTTPException(400, 'Enter the operator password.') from None
-        candidate = await asyncio.to_thread(hashlib.scrypt, supplied.encode(), salt=state.salt, n=16384, r=8, p=1)
-        if not hmac.compare_digest(candidate, state.password_hash):
-            raise HTTPException(401, 'The operator password is incorrect.')
+            supplied.encode()
+            code.encode()
+            if signup and (len(supplied) < 16 or len(code) > 128):
+                raise ValueError()
+        except (ValueError, RecursionError):
+            raise HTTPException(400, 'Check your username and password length.') from None
+
+        # Bound concurrent memory use and keep one username from locking out others.
+        async with auth_gate:
+            cutoff = time.monotonic() - 300
+            state.login_attempts = [(at, key) for at, key in state.login_attempts if at > cutoff]
+            key = (signup, name)
+            if len(state.login_attempts) >= 100 or sum(k == key for _, k in state.login_attempts) >= 5:
+                raise HTTPException(429, 'Too many sign-in attempts. Try again in five minutes.')
+            if signup:
+                ok = await asyncio.to_thread(state.accounts.register, name, supplied, code)
+            else:
+                ok = await asyncio.to_thread(state.accounts.verify, name, supplied)
+            if not ok:
+                state.login_attempts.append((time.monotonic(), key))
+                if signup:
+                    raise HTTPException(400, 'Check the invitation or choose another username.')
+                raise HTTPException(401, 'Incorrect username or password.')
+            state.login_attempts = [(at, k) for at, k in state.login_attempts if k != key]
         token = secrets.token_urlsafe(32)
-        value = {'csrf': secrets.token_urlsafe(32), 'expires': time.monotonic() + 8 * 3600}
+        value = {'username': name, 'csrf': secrets.token_urlsafe(32), 'expires': time.monotonic() + 8 * 3600}
         with state.lock:
-            state.login_attempts.clear()
             state.sessions.pop(request.cookies.get('relaydesk_session', ''), None)
-            if len(state.sessions) >= 32:
-                state.sessions.pop(next(iter(state.sessions)))
+            owned = [k for k, v in state.sessions.items() if v['username'] == name]
+            for old in owned[:-7]:
+                state.sessions.pop(old)
             state.sessions[token] = value
-        response = JSONResponse({'authenticated': True, 'csrf': value['csrf']})
+            state.prune()
+        response = JSONResponse({'authenticated': True, 'csrf': value['csrf'], 'username': name})
         response.set_cookie('relaydesk_session', token, httponly=True, secure=secure_cookie,
                             samesite='strict', max_age=8 * 3600)
         return response
@@ -239,12 +268,12 @@ def create_app(directory=None, password=None, origins=None):
 
     @app.post('/api/preflight')
     async def preflight(request: Request):
-        token, _ = session(request, True)
+        token, user = session(request, True)
         try:
             pair = Pair.model_validate(await request.json())
         except (ValidationError, ValueError):
             raise HTTPException(422, 'Check the VPS addresses, domains, SSH ports, and selected credentials.') from None
-        if secure_cookie and pair.deployment_mode != 'alongside':
+        if (secure_cookie or user['username'] != 'operator') and pair.deployment_mode != 'alongside':
             raise HTTPException(422, 'Use an isolated deployment on the hosted Hub.')
         binary = {'rakhsh': 'rakhsh', 'ctunnel': 'ctunnel-engine'}.get(pair.method)
         if binary and not (HERE / 'assets' / binary).is_file():
@@ -288,7 +317,7 @@ def create_app(directory=None, password=None, origins=None):
 
     @app.post('/api/reviews/{review_id}/deploy')
     def deploy(review_id: str, request: Request):
-        token, _ = session(request, True)
+        token, user = session(request, True)
         with state.lock:
             review = state.pending.get(review_id)
             if not review or review['owner'] != token or not review['pins']:
@@ -296,7 +325,7 @@ def create_app(directory=None, password=None, origins=None):
             if state.active():
                 raise HTTPException(409, 'Wait for the current deployment to finish.')
             job_id = secrets.token_hex(12)
-            job = {'id': job_id, 'status': 'queued', 'stage': 0, 'events': [], 'created_at': now(),
+            job = {'id': job_id, 'owner': user['username'], 'status': 'queued', 'stage': 0, 'events': [], 'created_at': now(),
                    'updated_at': now(), 'method':review['pair'].method, 'deployment_mode': review['pair'].deployment_mode,
                    'domains': {role: getattr(review['pair'], role).domain for role in ('iran', 'foreign')}}
             state.jobs[job_id] = job
@@ -307,28 +336,28 @@ def create_app(directory=None, password=None, origins=None):
 
     @app.get('/api/jobs')
     def list_jobs(request: Request):
-        session(request)
+        _, user = session(request)
         with state.lock:
             return {'jobs': [{k: j.get(k) for k in ('id', 'status', 'created_at', 'domains','method')}
-                             for j in sorted(state.jobs.values(), key=lambda j: j['created_at'], reverse=True)]}
+                             for j in sorted(state.jobs.values(), key=lambda j: j['created_at'], reverse=True)
+                             if j['owner'] == user['username']]}
 
-    def get_job(job_id):
+    def get_job(job_id, request, mutation=False):
+        _, user = session(request, mutation)
         job = state.jobs.get(job_id)
-        if not job:
+        if not job or job['owner'] != user['username']:
             raise HTTPException(404, 'Deployment not found.')
         return job
 
     @app.get('/api/jobs/{job_id}')
     def job_status(job_id: str, request: Request):
-        session(request)
         with state.lock:
-            return json.loads(json.dumps(get_job(job_id)))
+            return json.loads(json.dumps(get_job(job_id, request)))
 
     @app.post('/api/jobs/{job_id}/cancel')
     def cancel(job_id: str, request: Request):
-        session(request, True)
         with state.lock:
-            job = get_job(job_id)
+            job = get_job(job_id, request, True)
             if job['status'] in ('running', 'queued'):
                 job['cancel_requested'] = True
                 state.save(job)
@@ -336,8 +365,7 @@ def create_app(directory=None, password=None, origins=None):
 
     @app.get('/api/jobs/{job_id}/qr/{name}')
     def qr(job_id: str, name: str, request: Request):
-        session(request)
-        job = get_job(job_id)
+        job = get_job(job_id, request)
         bundle = next((b for b in job.get('result', {}).get('subscriptions', []) if b['name'] == name), None)
         if not bundle:
             raise HTTPException(404, 'Subscription not found.')
@@ -348,8 +376,7 @@ def create_app(directory=None, password=None, origins=None):
 
     @app.get('/api/jobs/{job_id}/download')
     def download(job_id: str, request: Request):
-        session(request)
-        job = get_job(job_id)
+        job = get_job(job_id, request)
         result = job.get('result')
         if not result:
             raise HTTPException(409, 'This deployment has no completed access details yet.')

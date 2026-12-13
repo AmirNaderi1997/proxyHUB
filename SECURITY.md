@@ -1,8 +1,10 @@
 # Operator safety
 
-Use this as a private administrative console. Prefer a local installation. For hosted use restrict who can reach the console, use HTTPS and a unique operator password. Everyone with the operator password can retrieve stored deployments. There is no separate per-user access control or built-in MFA.
+Use this as a private administrative console. Prefer a local installation. For hosted use restrict who can reach the console, use HTTPS and a unique operator password. Each user sees their own deployments. Pre-upgrade jobs belong to operator. Invite only trusted operators of authorized servers. Members can initiate SSH connections from this service and share one installation worker. There is no built-in MFA or email password reset.
 
-The Hub receives SSH secrets in memory. Confirm both host fingerprints independently before authorizing a deployment. Encrypted job records and the key that opens them live in the same data directory. Protect the entire directory and its backups. Do not collect request bodies in proxy logs.
+The SQLite database stores usernames, salted scrypt verifiers and single-use invitation digests. The initial local operator password file is sensitive. After the database exists, changing the bootstrap password file or environment variable does not reset the password. Back up the database, deployment files and key securely. Never remove the account database to reset a single login.
+
+The Hub receives SSH secrets in memory. Confirm both host fingerprints independently before authorizing a deployment. Local defaults keep the encryption key beside job files. For hosting, mount a separate read-only Fernet key at RELAYDESK_KEY_FILE. The running service and host administrators can still access decrypted data. Protect the entire directory and its backups. Do not collect request bodies in proxy logs.
 
 Keep client files, subscription links, QR codes and access exports out of Git and support tickets. Revoke exposed access at its source. Rotating profile IDs does not revoke a subscription URL.
 

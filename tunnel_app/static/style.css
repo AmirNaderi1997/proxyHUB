@@ -944,3 +944,42 @@ dialog .guide-lang { margin-inline-start: auto; color: var(--purple); background
   .manual ol { padding-inline: 24px 0; }
   dialog:has(.manual) { padding-inline:13px; }
 }
+
+.guest main { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:22px; padding-block:8px 28px; }
+.login form { padding:7% 11%; }
+.login p { margin-bottom:18px; }
+.login .auth-switch { margin:10px auto 0; color:var(--purple); font-size:13px; padding-inline:4px; }
+#invite { color:var(--purple); background:var(--soft); }
+#generate { margin-top:16px; }
+#get-app { width:min(1010px,100%); }
+.downloads { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:14px; }
+.downloads h2 { font-size:17px; letter-spacing:0; margin-inline-end:10px; }
+.downloads a { display:grid; grid-template-columns:auto 1fr; text-decoration:none; align-items:center; column-gap:12px; padding:10px 19px; border:1px solid var(--line); border-radius:14px; background:#ffffffc9; }
+.downloads a::before { content:"↓"; grid-row:1/3; color:var(--purple); font-size:22px; }
+.downloads a:hover { border-color:var(--purple); }
+.downloads a.source { display:block; background:none; border-color:transparent; color:var(--purple); }
+.downloads a.source::before { content:none; }
+.downloads strong { font-size:14px; }
+.downloads small { display:block; color:var(--muted); font-size:12px; direction:ltr; }
+.notes { margin-top:12px; color:var(--muted); text-align:center; font-size:13px; }
+.notes a { color:var(--purple); margin-inline-start:5px; }
+@media (max-width:920px) {
+  #invite { padding:5px; gap:4px; }
+  #invite svg { display:none; }
+  .downloads { gap:8px; }
+  .downloads h2 { width:100%; text-align:center; margin:0; }
+}
+@media (max-width:730px) {
+  .login form { padding:6%; }
+  #get-app { max-width:470px; }
+  .downloads a { padding:9px; gap:3px; flex:1; }
+  .downloads a.source { flex-basis:100%; text-align:center; padding:3px; }
+  .downloads a.source small { display:none; }
+  .downloads small { font-size:11px; }
+  .guest nav { width:95%; }
+}
+.login form > label + label { margin-top:14px; }
+@media (max-width: 470px) {
+  #invite { order:6; flex:1; }
+  body:not(.guest) #nav { width:auto; flex:1 1 64%; margin:0; }
+}
