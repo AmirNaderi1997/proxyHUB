@@ -58,9 +58,10 @@ function render(html, active = "new") {
   $("header").innerHTML =
     `<nav><div class="brand" dir="ltr"><img width="37" src="/static/mark.svg" alt="">Relaydesk</div>
  ${csrf ? `<div id="nav"><button id="new">${icon("plus")}${tr("New tunnel", "تونل جدید")}</button><button id="history">${icon("history")}${tr("Deployments", "سوابق نصب")}</button></div>` : ""}
+ ${csrf ? "" : `<a class="nav-install" href="#packages">${tr("Downloads","دانلود اپ")}</a><a class="nav-code" href="https://github.com/AmirNaderi1997/proxyHUB">GitHub ↗</a>`}
  <div class="langs" dir="ltr"><button data-lang="en">EN</button><button data-lang="fa">فارسی</button></div>
  <button id="help" ${label("Guide", "راهنما")}>${icon("help")}${tr("Guide","راهنما")}</button>
- ${csrf ? `<button id="logout" ${label("Sign out", "خروج")}>${icon("exit")}</button>` : ""}</nav>`;
+ ${csrf ? `<button id="logout" ${label("Sign out", "خروج")}>${icon("exit")}</button>` : operatorPage ? "" : `<button id="sign-in">${tr("Sign in","ورود")}${icon("arrow")}</button>`}</nav>`;
   $("#get-app").hidden = !!csrf;
   view.innerHTML = html;
   localize();
@@ -85,6 +86,7 @@ function render(html, active = "new") {
         localizeTour();
       }),
   );
+  if ($("#sign-in")) $("#sign-in").onclick = () => login(false, true);
   $("#help").onclick = () => openGuide();
   all("[data-desktop]").forEach(b => b.onclick = () => openGuide(Number(b.dataset.desktop)));
   all(".reveal").forEach(
@@ -116,7 +118,7 @@ function enter(s) {
 }
 function localizeTour() {
   const film = $(".art video");
-  if (!film) return;
+  if (!film || !$("#cinema").open) return;
   const root = "/static/" + t("tour", "tour-fa");
   if (film.getAttribute("poster") === root + ".webp") return;
   const playing = !film.paused;
@@ -147,19 +149,26 @@ function initTour() {
   film.muted = true;
   localizeTour();
   sync();
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !navigator.connection?.saveData) {
-    film.play().catch(sync);
-  }
+
 }
-function login(signup = false) {
+function login(signup = false, auth = operatorPage) {
   csrf = review = "";
   remember = {};
   const title = signup ? tr("Create account", "ساخت حساب") : tr("Sign in", "ورود");
-  render(`<section class="login"><div class="art">
+  render(`<section class="flight">
+  <div class="flight-copy" ${auth ? "hidden" : ""}>
+  <h1>${tr("Two servers.", "دو سرور،")}<br>${tr("One private route.", "یک مسیر خصوصی")}</h1>
+  <p>${tr("Connect your servers and create VLESS subscriptions, WireGuard profiles or OpenVPN files in one place.", "سرورهایتان را به هم وصل کنید و در یک‌جا اشتراک VLESS یا فایل اتصال WireGuard و OpenVPN بسازید.")}</p>
+  <div class="flight-actions"><button class="begin">${tr("Create account","ساخت حساب")}${icon("arrow")}</button>
+  <button class="watch"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M5 3L17 10 5 17Z"/></svg>${tr("Watch tour","تماشای راهنما")}<small dir="ltr">1:00</small></button></div>
+  </div>
+  <dialog id="cinema" ${label("Pip’s first delivery","اولین مأموریت پیپ")}><div class="art">
   <video width="600" height="744" muted loop playsinline preload="none" ${label("Pip connects two servers and delivers VLESS or VPN profiles", "پیپ دو سرور را به هم وصل می‌کند و پروفایل‌ها را تحویل می‌دهد")}></video>
   <a class="tour-gif" dir="ltr" download ${label("Download the 60-second GIF", "دانلود گیف ۶۰ ثانیه‌ای")}>GIF ↓</a>
   <button type="button" class="tour-control"></button>
-  <h1>${tr("Two servers.", "دو سرور.")}<br>${tr("One private route.", "یک مسیر خصوصی.")}</h1></div>
+  </div><button class="end-film" ${label("Close","بستن")}>${icon("close")}</button></dialog>
+  <div class="access-box" ${auth ? "" : "hidden"}>
+  ${operatorPage ? "" : `<button class="back-home" ${label("Back to homepage","بازگشت به خانه")}>${icon("close")}</button>`}
   <form><h2>${operatorPage ? tr("Operator sign-in","ورود مدیر") : signup ? title : tr("Welcome back", "خوش آمدید")}</h2>
   <p>${signup ? tr("Use 3–32 English letters, numbers, underscores or hyphens.", "برای نام کاربری از ۳ تا ۳۲ حرف انگلیسی، عدد، زیرخط یا خط تیره استفاده کنید.") : tr("Sign in to your Relaydesk workspace.", "وارد فضای کاری رله‌دسک شوید.")}</p>
   <label>${tr("Username","نام کاربری")}<input dir="ltr" id="username" name="username" required pattern="[A-Za-z0-9_\\-]{3,32}" maxlength="32" autocomplete="username" autocapitalize="off" spellcheck="false" ${operatorPage ? 'value="operator" readonly' : ""}></label>
@@ -167,15 +176,25 @@ function login(signup = false) {
   <button class="primary">${title}${icon("arrow")}</button>
   ${operatorPage ? "" : `<button type="button" class="auth-switch">${signup ? tr("Already registered? Sign in","حساب دارید؟ وارد شوید") : tr("Create account","ساخت حساب")}</button>`}
   <a class="account-route" href="${operatorPage ? "/" : "/operator/login"}">${operatorPage ? tr("Back to user sign-in","بازگشت به ورود کاربران") : tr("Operator sign-in","ورود مدیر")}</a>
-  </form></section>`);
-  initTour();
+  </form></div></section>`);
+  const cinema = $("#cinema");
+  $(".watch").onclick = () => {
+    cinema.showModal();
+    initTour();
+    $("video").play().catch(() => {});
+  };
+  $(".end-film").onclick = () => cinema.close();
+  cinema.onclose = () => $("video").pause();
+  $(".begin").onclick = () => login(true, true);
+  if ($(".back-home")) $(".back-home").onclick = () => login();
+  if (auth) (operatorPage ? $("#password") : $("#username")).focus({preventScroll:true});
   const password = $("#password");
   password.maxLength = 256;
   if (signup) {
     password.minLength = 16;
     password.autocomplete = "new-password";
   }
-  if (!operatorPage) $(".auth-switch").onclick = () => login(!signup);
+  if (!operatorPage) $(".auth-switch").onclick = () => login(!signup,true);
   action($("form"), async () => {
     const body = { username: $("#username").value.trim(), password: password.value };
     enter(await api(operatorPage ? "operator/login" : signup ? "signup" : "login", body));
