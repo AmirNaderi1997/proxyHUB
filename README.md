@@ -7,8 +7,10 @@
 **Install from a public repository** · [APT for Debian & Ubuntu](#public-apt-repository) · [Homebrew for Mac](#homebrew-on-apple-silicon) · [Build your first tunnel](https://proxy.nsip.cam/?guide=connect)
 
 <p align="center">
-  <img src="tunnel_app/static/tour.gif" width="460" alt="Relaydesk in 60 seconds. Connect two servers, verify SSH fingerprints and select a VLESS subscription or a VPN profile.">
+  <img src="tunnel_app/static/tour.gif" width="412" alt="Pip the courier checks two servers, draws the Native and BackPack routes, then delivers five VLESS profiles or a VPN file to a phone.">
 </p>
+
+<p align="center"><a href="https://proxy.nsip.cam/static/tour.mp4">Watch Pip’s first delivery · 60s</a> · <a href="design/flight.md">Story &amp; camera plan</a> · <a href="https://proxy.nsip.cam/static/tour-fa.mp4">فیلم فارسی</a></p>
 
 <p align="center"><a href="tunnel_app/static/tour-fa.gif">تماشای راهنمای یک‌دقیقه‌ای فارسی</a> · <a href="https://proxy.nsip.cam/?guide=connect&amp;lang=fa">راهنمای ساخت اولین تونل</a></p>
 

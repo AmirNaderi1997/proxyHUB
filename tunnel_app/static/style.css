@@ -218,7 +218,7 @@ main {
   aspect-ratio: 600 / 744;
   align-self: center;
 }
-.art img { width: 100%; height: 100%; display: block; object-fit: contain; }
+.art video { width: 100%; height: 100%; display: block; object-fit: contain; }
 .art h1 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 .tour-control {
   position: absolute;
@@ -234,7 +234,21 @@ main {
   font-size: clamp(11px, 1.45vw, 13px);
   white-space: nowrap;
 }
-.tour-control:focus-visible { outline: 3px solid white; }
+.tour-gif {
+  position:absolute;
+  right:5%;
+  top:7.3%;
+  transform:translateY(-50%);
+  color:white;
+  background:#251d4c;
+  text-decoration:none;
+  border:1px solid #ffffff44;
+  padding:7px 12px;
+  border-radius:20px;
+  font:700 12px/18px Manrope,sans-serif;
+}
+.tour-gif:hover { background:white; color:var(--purple); }
+.art :focus-visible { outline:3px solid white; }
 .login form {
   align-self: center;
   padding: 11% 13%;

@@ -115,15 +115,49 @@ function enter(s) {
   csrf ? setup() : login();
 }
 function localizeTour() {
-  const img = $(".art img");
-  if (img) img.src = "/static/" + t("tour.", "tour-fa.") + img.dataset.format;
+  const film = $(".art video");
+  if (!film) return;
+  const root = "/static/" + t("tour", "tour-fa");
+  if (film.getAttribute("poster") === root + ".webp") return;
+  const playing = !film.paused;
+  const time = film.currentTime;
+  film.poster = root + ".webp";
+  $(".tour-gif").href = root + ".gif";
+  film.src = root + ".mp4";
+  if (time) film.currentTime = time;
+  if (playing) film.play().catch(() => {});
+}
+function initTour() {
+  const film = $(".art video");
+  const control = $(".tour-control");
+  function sync() {
+    control.innerHTML = film.paused
+      ? tr("▶ Play tour", "▶ پخش فیلم")
+      : tr("Ⅱ Pause", "Ⅱ مکث");
+  }
+  film.onpause = film.onplay = sync;
+  film.onerror = () => {
+    control.hidden = true;
+    $(".tour-gif").removeAttribute("download");
+  };
+  control.onclick = () => {
+    if (film.paused) film.play().catch(sync);
+    else film.pause();
+  };
+  film.muted = true;
+  localizeTour();
+  sync();
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !navigator.connection?.saveData) {
+    film.play().catch(sync);
+  }
 }
 function login(signup = false) {
   csrf = review = "";
   remember = {};
   const title = signup ? tr("Create account", "ساخت حساب") : tr("Sign in", "ورود");
   render(`<section class="login"><div class="art">
-  <img width="600" height="744" alt="">
+  <video width="600" height="744" muted loop playsinline preload="none" ${label("Pip connects two servers and delivers VLESS or VPN profiles", "پیپ دو سرور را به هم وصل می‌کند و پروفایل‌ها را تحویل می‌دهد")}></video>
+  <a class="tour-gif" dir="ltr" download ${label("Download the 60-second GIF", "دانلود گیف ۶۰ ثانیه‌ای")}>GIF ↓</a>
   <button type="button" class="tour-control"></button>
   <h1>${tr("Two servers.", "دو سرور.")}<br>${tr("One private route.", "یک مسیر خصوصی.")}</h1></div>
   <form><h2>${operatorPage ? tr("Operator sign-in","ورود مدیر") : signup ? title : tr("Welcome back", "خوش آمدید")}</h2>
@@ -134,15 +168,7 @@ function login(signup = false) {
   ${operatorPage ? "" : `<button type="button" class="auth-switch">${signup ? tr("Already registered? Sign in","حساب دارید؟ وارد شوید") : tr("Create account","ساخت حساب")}</button>`}
   <a class="account-route" href="${operatorPage ? "/" : "/operator/login"}">${operatorPage ? tr("Back to user sign-in","بازگشت به ورود کاربران") : tr("Operator sign-in","ورود مدیر")}</a>
   </form></section>`);
-  const tour = $(".art img");
-  const control = $(".tour-control");
-  function showTour(play) {
-    tour.dataset.format = play ? "gif" : "webp";
-    localizeTour();
-    control.innerHTML = play ? tr("■ Stop tour", "■ توقف نمایش") : tr("▶ Play 60s", "▶ پخش ۶۰ ثانیه");
-    control.onclick = () => showTour(!play);
-  }
-  showTour(!matchMedia("(prefers-reduced-motion: reduce)").matches && !navigator.connection?.saveData);
+  initTour();
   const password = $("#password");
   password.maxLength = 256;
   if (signup) {
