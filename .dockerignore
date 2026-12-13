@@ -1,0 +1,6 @@
+**
+!requirements-web.lock
+!rotate_vless.py
+!tunnel_app/
+!tunnel_app/**
+tunnel_app/**/__pycache__/

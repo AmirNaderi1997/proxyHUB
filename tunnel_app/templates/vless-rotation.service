@@ -1,0 +1,23 @@
+[Unit]
+Description=Rotate five VLESS users and refresh both tunnel subscriptions
+After=network-online.target x-ui.service time-sync.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/bin/python3 /usr/local/sbin/rotate-vless
+TimeoutStartSec=300
+UMask=0077
+StateDirectory=vless-rotation
+StateDirectoryMode=0700
+RuntimeDirectory=vless-rotation
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=yes
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
+ProtectSystem=strict
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=

@@ -1,0 +1,17 @@
+.private/
+vendor/
+__pycache__/
+.venv*/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+.env*
+*.key
+*.pem
+*.ovpn
+*.conf
+*.enc
+*.log
+operator-access.txt
+tunnel_app/assets/rakhsh
+tunnel_app/assets/ctunnel-engine

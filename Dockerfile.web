@@ -1,0 +1,10 @@
+FROM python:3.13-slim
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 RELAYDESK_BIND=0.0.0.0 RELAYDESK_DATA=/data
+COPY requirements-web.lock ./
+RUN pip install --no-cache-dir --require-hashes -r requirements-web.lock && useradd --uid 10001 --create-home relaydesk && mkdir /data && chown relaydesk /data
+COPY --chown=relaydesk:relaydesk tunnel_app ./tunnel_app
+COPY --chown=relaydesk:relaydesk rotate_vless.py ./rotate_vless.py
+USER relaydesk
+EXPOSE 8787
+CMD ["python", "-m", "tunnel_app"]
