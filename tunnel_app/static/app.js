@@ -160,9 +160,9 @@ function login(signup = false, auth = operatorPage) {
   <h1>${tr("Two servers.", "دو سرور،")}<br>${tr("One private route.", "یک مسیر خصوصی")}</h1>
   <p>${tr("Connect your servers and create VLESS subscriptions, WireGuard profiles or OpenVPN files in one place.", "سرورهایتان را به هم وصل کنید و در یک‌جا اشتراک VLESS یا فایل اتصال WireGuard و OpenVPN بسازید.")}</p>
   <div class="flight-actions"><button class="begin">${tr("Create account","ساخت حساب")}${icon("arrow")}</button>
-  <button class="watch"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M5 3L17 10 5 17Z"/></svg>${tr("Watch tour","تماشای راهنما")}<small dir="ltr">1:00</small></button></div>
+  <button class="watch"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M5 3L17 10 5 17Z"/></svg>${tr("Full tour","نمایش بزرگ")}<small dir="ltr">1:00</small></button></div>
   </div>
-  <dialog id="cinema" ${label("Pip’s first delivery","اولین مأموریت پیپ")}><div class="art">
+  <dialog id="cinema" ${auth ? "" : "open"} ${label("Pip’s first delivery","اولین مأموریت پیپ")}><div class="art">
   <video width="600" height="744" muted loop playsinline preload="none" ${label("Pip connects two servers and delivers VLESS or VPN profiles", "پیپ دو سرور را به هم وصل می‌کند و پروفایل‌ها را تحویل می‌دهد")}></video>
   <a class="tour-gif" dir="ltr" download ${label("Download the 60-second GIF", "دانلود گیف ۶۰ ثانیه‌ای")}>GIF ↓</a>
   <button type="button" class="tour-control"></button>
@@ -178,13 +178,23 @@ function login(signup = false, auth = operatorPage) {
   <a class="account-route" href="${operatorPage ? "/" : "/operator/login"}">${operatorPage ? tr("Back to user sign-in","بازگشت به ورود کاربران") : tr("Operator sign-in","ورود مدیر")}</a>
   </form></div></section>`);
   const cinema = $("#cinema");
-  $(".watch").onclick = () => {
-    cinema.showModal();
+  const video = cinema.querySelector("video");
+  if (!auth) {
     initTour();
-    $("video").play().catch(() => {});
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !navigator.connection?.saveData) {
+      video.play().catch(() => {});
+    }
+  }
+  $(".watch").onclick = () => {
+    cinema.close();
+    cinema.showModal();
+    video.currentTime = 0;
+    video.play().catch(() => {});
   };
   $(".end-film").onclick = () => cinema.close();
-  cinema.onclose = () => $("video").pause();
+  cinema.onclose = () => {
+    if (!cinema.open && cinema.isConnected) cinema.setAttribute("open", "");
+  };
   $(".begin").onclick = () => login(true, true);
   if ($(".back-home")) $(".back-home").onclick = () => login();
   if (auth) (operatorPage ? $("#password") : $("#username")).focus({preventScroll:true});
