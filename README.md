@@ -35,7 +35,29 @@ Install from the [project tap](https://github.com/AmirNaderi1997/homebrew-relayd
 brew install --cask AmirNaderi1997/relaydesk/relaydesk-hub
 ```
 
-## Download on a Debian or Ubuntu VPS
+## Public APT repository
+
+On Debian 12+ or Ubuntu 24.04+ (amd64), add the [signed Relaydesk repository](https://amirnaderi1997.github.io/relaydesk-apt/) once. The repository is maintained by this project. See section 15 of the bilingual web guide for step-by-step instructions.
+
+```sh
+sudo apt-get update && sudo apt-get install -y ca-certificates wget
+(
+  set -e
+  work=$(mktemp -d)
+  trap 'rm -rf "$work"' EXIT
+  wget -O "$work/relaydesk.gpg" https://amirnaderi1997.github.io/relaydesk-apt/relaydesk.gpg
+  echo "5811a640bbd36803bb3c93c2bca7771d4a3ccdda662cf5a85f2addcac283ffaa  $work/relaydesk.gpg" | sha256sum -c -
+  sudo install -d -m 0755 /etc/apt/keyrings
+  sudo install -m 0644 "$work/relaydesk.gpg" /etc/apt/keyrings/relaydesk.gpg
+  echo 'deb [arch=amd64 signed-by=/etc/apt/keyrings/relaydesk.gpg] https://amirnaderi1997.github.io/relaydesk-apt/ stable main' | sudo tee /etc/apt/sources.list.d/relaydesk.list
+  sudo apt-get update
+  sudo apt-get install relaydesk
+)
+```
+
+Launch with `relaydesk` as a regular user. For later upgrades, run `sudo apt update && sudo apt install --only-upgrade relaydesk`.
+
+## Alternative manual download on a Debian or Ubuntu VPS
 
 For an amd64 server, use the commands below from your regular SSH account. Continue only after the checksum passes. See section 14 in the web guide for installation and private browser access.
 
