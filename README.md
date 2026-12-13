@@ -10,12 +10,12 @@
 
 | Edition | Getting started |
 | --- | --- |
-| Hosted web | Ask the operator for a private invitation. Open **Create account** and redeem it within 24 hours. |
+| Hosted web | Choose **Create account** and enter a username and password. Administrators use [Operator sign-in](https://proxy.nsip.cam/operator/login). |
 | macOS 14+ | Apple silicon. The app is ad-hoc signed and unnotarized. See the release notes before installing. |
 | Debian 12+ and Ubuntu 24.04+ | One amd64 package. Launch **Relaydesk Hub** or run `relaydesk` as a regular user. |
 | Self-hosted | Run the source or Docker setup below. The first username is `operator`. |
 
-Accounts are local to each installation. The operator can generate a one-time code with **Invite**. Use **Guide** for ten sections covering DNS, host checks, client import and troubleshooting. Desktop builds omit two optional transport binaries.
+Accounts are local to each installation. Use **Guide** for desktop installation (11–12), VPS prerequisites (13) and optional remote Hub installation (14). The published 2.0 desktop packages retain their original local account flow. Desktop builds omit two optional transport binaries.
 
 If Relaydesk helped you, star this repository to find it again. Report reproducible issues with the OS, client and step number. Keep real hostnames, passwords, private keys, QR codes and links out of reports.
 
@@ -23,7 +23,7 @@ If Relaydesk helped you, star this repository to find it again. Report reproduci
 
 ## راهنمای فارسی
 
-برای ثبت‌نام در سایت از مدیر کد دعوت یک‌بارمصرف بگیرید. این کد تا ۲۴ ساعت معتبر است. حساب نسخهٔ محلی از سایت جداست. برای خواندن راهنما نیازی به ورود ندارید. برنامه را اجرا کنید، «فارسی» و سپس «راهنما» را بزنید. اگر لینک اشتراک، کد QR یا فایل دارید، بخش ۷ یا ۸ را بخوانید. برای ساخت اتصال جدید از بخش ۱ شروع کنید. اطلاعات ورود به سرور و لینک اشتراک را در گیت‌هاب منتشر نکنید.
+برای ثبت‌نام در سایت «ساخت حساب» را بزنید و نام کاربری و رمز عبور را وارد کنید. برای نصب روی سرور به بخش‌های ۱۳ و ۱۴ راهنما بروید. حساب نسخهٔ محلی از سایت جداست. برای خواندن راهنما نیازی به ورود ندارید. برنامه را اجرا کنید، «فارسی» و سپس «راهنما» را بزنید. اگر لینک اشتراک، کد QR یا فایل دارید، بخش ۷ یا ۸ را بخوانید. برای ساخت اتصال جدید از بخش ۱ شروع کنید. اطلاعات ورود به سرور و لینک اشتراک را در گیت‌هاب منتشر نکنید.
 
 </div>
 

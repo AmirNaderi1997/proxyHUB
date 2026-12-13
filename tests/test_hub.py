@@ -151,7 +151,7 @@ def test_access(tmp_path, monkeypatch, method):
         base_url=origin,
         headers={"origin": origin},
     ) as client:
-        auth = client.post("/api/login", json={"password": "unit-test-password-2026"})
+        auth = client.post("/api/operator/login", json={"password": "unit-test-password-2026"})
         client.headers["x-csrf-token"] = auth.json()["csrf"]
         body = {"method": method}
         for role in pins():

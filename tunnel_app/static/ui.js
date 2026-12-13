@@ -175,7 +175,7 @@ const badge = (s) =>
 const errors = {
   "Incorrect username or password.": "نام کاربری یا رمز عبور درست نیست.",
   "Check your username and password length.": "نام کاربری و طول رمز عبور را بررسی کنید.",
-  "Check the invitation or choose another username.": "کد دعوت را بررسی کنید یا نام کاربری دیگری انتخاب کنید.",
+  "Choose another username.": "نام کاربری دیگری انتخاب کنید.",
   "This transport is unavailable. Ask the operator to install its binary.": "این روش در این نسخه موجود نیست. از مدیر بخواهید فایل اجرایی آن را نصب کند.",
   "The operator password is incorrect.": "رمز عبور مدیر درست نیست.",
   "Enter the operator password.": "رمز عبور مدیر را وارد کنید.",

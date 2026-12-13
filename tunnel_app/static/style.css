@@ -949,8 +949,6 @@ dialog .guide-lang { margin-inline-start: auto; color: var(--purple); background
 .login form { padding:7% 11%; }
 .login p { margin-bottom:18px; }
 .login .auth-switch { margin:10px auto 0; color:var(--purple); font-size:13px; padding-inline:4px; }
-#invite { color:var(--purple); background:var(--soft); }
-#generate { margin-top:16px; }
 #get-app { width:min(1010px,100%); }
 .downloads { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:14px; }
 .downloads h2 { font-size:17px; letter-spacing:0; margin-inline-end:10px; }
@@ -964,8 +962,6 @@ dialog .guide-lang { margin-inline-start: auto; color: var(--purple); background
 .notes { margin-top:12px; color:var(--muted); text-align:center; font-size:13px; }
 .notes a { color:var(--purple); margin-inline-start:5px; }
 @media (max-width:920px) {
-  #invite { padding:5px; gap:4px; }
-  #invite svg { display:none; }
   .downloads { gap:8px; }
   .downloads h2 { width:100%; text-align:center; margin:0; }
 }
@@ -980,6 +976,11 @@ dialog .guide-lang { margin-inline-start: auto; color: var(--purple); background
 }
 .login form > label + label { margin-top:14px; }
 @media (max-width: 470px) {
-  #invite { order:6; flex:1; }
   body:not(.guest) #nav { width:auto; flex:1 1 64%; margin:0; }
 }
+
+.account-route { display:block; text-align:center; font-size:13px; color:var(--muted); margin-top:10px; text-underline-offset:3px; }
+.desktop-guides { display:flex; flex-wrap:wrap; justify-content:center; margin-top:10px; }
+.desktop-guides button { color:var(--purple); min-height:40px; font-size:13px; }
+#get-app .notes { margin-top:4px; }
+.manual .command { display:block; direction:ltr; text-align:left; user-select:all; white-space:pre-wrap; margin:9px 0; }

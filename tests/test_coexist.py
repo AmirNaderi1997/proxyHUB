@@ -341,7 +341,7 @@ def test_api_keeps_selected_mode_and_runs_isolated_worker(monkeypatch,tmp_path):
     app=create_app(tmp_path,'test-operator-password-only',{'http://localhost:8787'})
     with TestClient(app,base_url='http://localhost:8787') as client:
         client.headers['Origin']='http://localhost:8787'
-        auth=client.post('/api/login',json={'password':'test-operator-password-only'}).json()
+        auth=client.post('/api/operator/login',json={'password':'test-operator-password-only'}).json()
         client.headers['X-CSRF-Token']=auth['csrf']
         request=pair().model_dump(mode='json')
         for role in ['iran','foreign']:request[role]['password']='test-fixture-password'

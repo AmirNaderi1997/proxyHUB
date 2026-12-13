@@ -42,14 +42,14 @@ def client(tmp_path):
 
 
 def login(client):
-    response = client.post('/api/login', json={'password': PASSWORD})
+    response = client.post('/api/operator/login', json={'password': PASSWORD})
     assert response.status_code == 200
     client.headers['X-CSRF-Token'] = response.json()['csrf']
 
 
 def test_authentication_csrf_origin_and_host(client):
     assert client.get('/api/jobs').status_code == 401
-    assert client.post('/api/login', json={'password': 'wrong'}).status_code == 401
+    assert client.post('/api/operator/login', json={'password': 'wrong'}).status_code == 401
     login(client)
     csrf = client.headers.pop('X-CSRF-Token')
     assert client.post('/api/preflight', json=pair_data()).status_code == 403
@@ -62,8 +62,8 @@ def test_authentication_csrf_origin_and_host(client):
 
 def test_login_rate_limit(client):
     for _ in range(5):
-        assert client.post('/api/login', json={'password': 'wrong'}).status_code == 401
-    assert client.post('/api/login', json={'password': PASSWORD}).status_code == 429
+        assert client.post('/api/operator/login', json={'password': 'wrong'}).status_code == 401
+    assert client.post('/api/operator/login', json={'password': PASSWORD}).status_code == 429
 
 
 @pytest.mark.parametrize('address', ['127.0.0.1', '10.1.2.3', '169.254.169.254', 'root@root@8.8.8.8',
@@ -376,7 +376,7 @@ def test_hosted_guards(tmp_path):
     with TestClient(create_app(tmp_path, PASSWORD, {origin}), base_url=origin) as c:
         c.headers['Origin'] = origin
         assert 'max-age=' in c.get('/').headers['strict-transport-security']
-        assert c.post('/api/login', json=[]).status_code == 400
+        assert c.post('/api/operator/login', json=[]).status_code == 400
         login(c)
         assert all(cookie.secure for cookie in c.cookies.jar)
         assert c.post('/api/preflight', json=pair_data()).status_code == 422

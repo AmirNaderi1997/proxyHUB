@@ -1,7 +1,7 @@
 "use strict";
 
 // Each chapter stays open across language changes.
-function openGuide() {
+function openGuide(chapter = 1) {
   const chapters = [
     [
       ["Start here", "از اینجا شروع کنید"],
@@ -9,10 +9,10 @@ function openGuide() {
        "کد QR، لینک یا فایل دارید؟ مستقیم به بخش ۷ یا ۸ بروید. فقط کسی که تونل را می‌سازد باید فرم سرورها را پر کند."],
       ["For setup, use two servers you manage. Your device connects to the Iran server first. The foreign server connects to the internet for you. Each needs its own address, domain name and login.",
        "برای راه‌اندازی به دو سرور تحت مدیریت خودتان نیاز دارید. دستگاه شما ابتدا به سرور ایران وصل می‌شود و از طریق سرور خارج به اینترنت می‌رسد. برای هر سرور، آدرس، نام دامنه و اطلاعات ورود جداگانه لازم است."],
-      ["On the hosted site, check HTTPS and choose Create account. Get a single-use invitation from the operator. Within 24 hours enter your code, username and a unique password of at least 16 characters. Save it in your password manager. There is no email reset.",
-       "در سایت، HTTPS را بررسی و «ساخت حساب» را انتخاب کنید. از مدیر کد دعوت یک‌بارمصرف بگیرید. تا ۲۴ ساعت کد، نام کاربری و رمز اختصاصی حداقل ۱۶ نویسه‌ای را وارد کنید. رمز را در برنامهٔ مدیریت رمز ذخیره کنید. بازیابی با ایمیل وجود ندارد."],
-      ["The operator signs in as operator and selects Invite, then Generate invitation. Share only the code privately. Local installations have independent accounts. On Mac use Show Web Password File for the local operator. On Linux read the file path shown at startup.",
-       "مدیر با نام operator وارد می‌شود و «دعوت» و سپس «ساخت کد دعوت» را می‌زند. فقط کد را خصوصی بفرستید. حساب‌های محلی مستقل‌اند. در مک برای رمز مدیر محلی Show Web Password File را بزنید. در لینوکس فایل نشان‌داده‌شده در ابتدای اجرا را بخوانید."],
+      ["On the website, choose Create account. Pick a username and a unique password of at least 16 characters. Save them in your password manager. There is no email reset.",
+       "در سایت «ساخت حساب» را بزنید. یک نام کاربری و رمز اختصاصی حداقل ۱۶ نویسه‌ای انتخاب کنید. آن‌ها را در برنامهٔ مدیریت رمز ذخیره کنید. بازیابی با ایمیل وجود ندارد."],
+      ["The site administrator uses Operator sign-in. For the separate desktop apps, see section 11 for Mac or section 12 for Debian and Ubuntu.",
+       "مدیر سایت از «ورود مدیر» وارد می‌شود. برای برنامهٔ مستقل مک بخش ۱۱ و برای دبیان و اوبونتو بخش ۱۲ را ببینید."],
       ["Sign in and select New tunnel. Use Guide to reopen this guide without clearing the form. Your account shows only your deployments.",
        "روی «ورود» و سپس «تونل جدید» بزنید. با دکمهٔ «راهنما» می‌توانید بدون پاک شدن فرم به راهنما برگردید. فقط سوابق نصب حساب خود را می‌بینید."]
     ],
@@ -104,12 +104,93 @@ function openGuide() {
        "نصب متوقف شد؟ پیش از تلاش مجدد «سوابق نصب» را باز کنید. مرحله، زمان و متن خطا را بدون اطلاعات محرمانه یادداشت کنید. ممکن است فایل‌ها یا بسته‌هایی باقی مانده باشند. اگر سرور در دسترس نیست از کنسول میزبان کمک بگیرید و نصب را تکرار نکنید."],
       ["No profiles or no traffic? Refresh the full subscription URL. Check Reserved ports with the provider’s firewall administrator. Allow only the required ports and protocols for each role. Never disable the firewall. Test on another connection and report which app and network failed.",
        "پروفایل یا اینترنت ندارید؟ لینک کامل اشتراک را به‌روز کنید. «پورت‌های رزروشده» را با مسئول فایروال میزبان بررسی کنید. فقط پورت‌ها و پروتکل‌های لازم برای هر نقش را مجاز کنید. فایروال را خاموش نکنید. روی شبکهٔ دیگری امتحان کنید و نام برنامه و شبکهٔ مشکل‌دار را گزارش دهید."]
+    ],
+    [
+      ["Install on Mac","نصب روی مک"],
+      ["Want to use the website? Close this guide and choose Create account. The download is optional. The Mac app keeps its own accounts and installation history on this Mac.",
+       "فقط می‌خواهید از سایت استفاده کنید؟ راهنما را ببندید و «ساخت حساب» را بزنید. دانلود لازم نیست. حساب‌ها و سوابق نسخهٔ مک جدا از سایت و روی همین دستگاه هستند."],
+      ["Click the Apple logo at the top left, then About This Mac. Look for an Apple M-series chip and macOS 14 or newer. If you see Intel or an older version, use the website.",
+       "بالا سمت چپ روی نشان سیب و سپس About This Mac بزنید. روبه‌روی Chip باید نامی مانند Apple M1 یا M2 و برای macOS نسخهٔ ۱۴ یا جدیدتر ببینید. اگر Intel یا نسخهٔ قدیمی‌تر دارید، از سایت استفاده کنید."],
+      ["On the sign-in page under Download the app, click macOS once. Open Finder (the smiling face), choose Downloads and double-click the Relaydesk ZIP. If the app is already there, Safari has unpacked it for you.",
+       "در صفحهٔ ورود، زیر «دانلود اپ» یک بار روی macOS بزنید. Finder را با نشان صورت خندان باز کنید، Downloads را انتخاب کنید و روی فایل ZIP رله‌دسک دو بار بزنید. اگر خود برنامه را می‌بینید، سافاری فایل را برایتان باز کرده است."],
+      ["If a previous copy is open, wait for any installation to finish and quit it with Command + Q. Drag Relaydesk Hub into Applications. Open Applications and double-click Relaydesk Hub.",
+       "اگر نسخهٔ قبلی باز است، تا پایان نصب‌های در حال اجرا صبر کنید و با Command + Q از برنامه خارج شوید. Relaydesk Hub را با ماوس به پوشهٔ Applications بکشید. آن پوشه را باز کنید و روی برنامه دو بار بزنید."],
+      ["This build has no Apple notarization. If macOS blocks it, leave your security settings in place and use the website. If the app says port 8787 is busy, close the other local Relaydesk window and quit its app before retrying.",
+       "این نسخه تأیید رسمی اپل ندارد. اگر مک جلوی اجرا را گرفت، تنظیمات امنیتی را تغییر ندهید و از سایت استفاده کنید. اگر پورت ۸۷۸۷ اشغال است، نسخهٔ محلی دیگر رله‌دسک را کامل ببندید و دوباره امتحان کنید."],
+      ["The app signs you in automatically. Choose New tunnel and follow section 2. To use your browser instead, open the Relaydesk Hub menu and select Open in Browser. Choose Show Web Password File, open operator-access.txt and copy the password privately. Sign in as operator on the local page. Keep the app open during installation.",
+       "برنامه خودش وارد حساب محلی می‌شود. «تونل جدید» را بزنید و از بخش ۲ ادامه دهید. برای کار در مرورگر، در منوی Relaydesk Hub گزینهٔ «باز کردن در مرورگر» و سپس «نمایش فایل رمز وب» را بزنید. فایل operator-access.txt را باز و رمز را خصوصی کپی کنید. در صفحهٔ محلی با نام operator وارد شوید. تا پایان نصب، برنامه را باز نگه دارید."]
+    ],
+    [
+      ["Install on Debian or Ubuntu","نصب روی دبیان یا اوبونتو"],
+      ["You need a desktop computer with Debian 12 or later or Ubuntu 24.04 or later. These steps install the Hub on your computer. Leave your two rented servers alone for now.",
+       "یک رایانهٔ دسکتاپ یا لپ‌تاپ با دبیان ۱۲ یا جدیدتر یا اوبونتوی ۲۴٫۰۴ یا جدیدتر لازم دارید. این مراحل هاب را روی رایانهٔ خودتان نصب می‌کند. فعلاً روی سرورها کاری انجام ندهید."],
+      ["Open Terminal from the applications menu. Paste the following line and press Enter. Continue if you see amd64. For arm64 or any other result, use the website.",
+       "از فهرست برنامه‌ها Terminal را باز کنید. خط زیر را کپی کنید، در ترمینال با کلیک راست و Paste بچسبانید و Enter بزنید. اگر amd64 دیدید ادامه دهید. برای arm64 یا هر نتیجهٔ دیگر از سایت استفاده کنید.",
+       "dpkg --print-architecture"],
+      ["Under Download the app, click Debian / Ubuntu. Open Files and choose Downloads. Find the file ending in .deb. Double-click it and choose Install. If asked, enter your computer’s administrator password. If this works, skip the next step.",
+       "زیر «دانلود اپ» روی Debian / Ubuntu بزنید. در برنامهٔ Files پوشهٔ Downloads را باز کنید. روی فایلی که به ‎.deb‎ ختم می‌شود دو بار بزنید و Install را انتخاب کنید. اگر رمز خواست، رمز مدیر همین رایانه را وارد کنید. اگر نصب شد، مرحلهٔ بعد را رد کنید."],
+      ["If Install is missing, right-click an empty spot in the folder containing the file and choose Open in Terminal. Run this line. If your file name differs, use its exact name after ./. When you type the computer password, no characters appear. Press Enter.",
+       "اگر Install نبود، در فضای خالی پوشه‌ای که فایل داخل آن است کلیک راست کنید و Open in Terminal را بزنید. دستور زیر را اجرا کنید. اگر نام فایل فرق دارد، نام دقیق آن را پس از ‎./‎ بگذارید. هنگام تایپ رمز رایانه چیزی دیده نمی‌شود. در پایان Enter بزنید.",
+       "sudo apt install ./relaydesk_2.0_amd64.deb"],
+      ["Open Relaydesk Hub from Applications, or type relaydesk in Terminal and press Enter. Leave this window open. If the browser does not open, type this address in your browser on the same computer.",
+       "از فهرست برنامه‌ها Relaydesk Hub را باز کنید یا در ترمینال relaydesk بنویسید و Enter بزنید. پنجره را باز بگذارید. اگر مرورگر خودکار باز نشد، این آدرس را در مرورگر همین رایانه وارد کنید.",
+       "http://127.0.0.1:8787"],
+      ["In Files press Ctrl + L. Paste this path, press Enter and open the text file. Copy the password privately. Sign in on the local page as operator. Your website password is separate.",
+       "در Files کلیدهای Ctrl + L را بزنید، مسیر زیر را بچسبانید و Enter بزنید. فایل متنی را باز و رمز را خصوصی کپی کنید. در صفحهٔ محلی با نام operator و همین رمز وارد شوید. رمز سایت جداست.",
+       "~/.local/share/relaydesk/operator-access.txt"],
+      ["Select New tunnel and follow section 2. After installation finishes, press Ctrl + C in the Relaydesk terminal to stop the local Hub. Next time, open the installed app again. You do not need to reinstall.",
+       "«تونل جدید» را بزنید و از بخش ۲ ادامه دهید. پس از پایان نصب، در ترمینال رله‌دسک Ctrl + C را بزنید تا هاب محلی بسته شود. دفعهٔ بعد فقط برنامه را باز کنید. نصب دوباره لازم نیست."]
+    ],
+    [
+      ["Prepare a Debian or Ubuntu VPS","آماده‌سازی سرور دبیان یا اوبونتو"],
+      ["Use this section on both tunnel servers. You do not need to install the Relaydesk .deb on them. If you also want to run the Hub on a separate server, follow section 14 afterwards.",
+       "این بخش را روی هر دو سرور تونل انجام دهید. لازم نیست فایل ‎.deb‎ رله‌دسک را روی این دو سرور نصب کنید. اگر می‌خواهید خود هاب را هم روی سروری جداگانه اجرا کنید، بعد به بخش ۱۴ بروید."],
+      ["Take a snapshot in the hosting dashboard. Open the first server’s console as root. Run the following checks. Look for Debian or Ubuntu, amd64, systemd and at least 1 GiB available in the Avail column. If a check fails, ask your host before continuing.",
+       "در پنل میزبان از سرور نسخهٔ پشتیبان یا Snapshot بگیرید. کنسول سرور اول را با حساب root باز کنید. دستورهای زیر را اجرا کنید. باید نام Debian یا Ubuntu، معماری amd64، عبارت systemd و در ستون Avail حداقل ۱ گیگابایت فضای خالی ببینید. اگر شرایط درست نیست، از میزبان کمک بگیرید.",
+       "cat /etc/os-release\ndpkg --print-architecture\nps -p 1 -o comm=\ndf -h /"],
+      ["Install the basic tools as root. Review the proposed packages. If apt lists removals or reports an error, stop. The options below avoid upgrading installed packages or removing existing ones.",
+       "ابزارهای پایه را با حساب root نصب کنید. فهرست بسته‌های پیشنهادی را بخوانید. اگر خطا یا پیشنهاد حذف بسته دیدید، ادامه ندهید. گزینه‌های زیر برای جلوگیری از ارتقا یا حذف بسته‌های نصب‌شده هستند.",
+       "apt-get update && apt-get install --no-upgrade --no-remove --no-install-recommends python3 ca-certificates curl openssl tar iproute2 iptables util-linux passwd openssh-server"],
+      ["Verify that SSH is active and the tools are available. Keep your console open. Do not change SSH or firewall settings on a working machine. Repeat these steps on the second server.",
+       "بررسی کنید SSH فعال باشد و مسیر ابزارها نمایش داده شود. کنسول را باز نگه دارید. تنظیمات SSH یا فایروال سروری را که در حال کار است تغییر ندهید. مراحل را روی سرور دوم هم تکرار کنید.",
+       "systemctl is-active ssh\npython3 --version\ncommand -v systemctl useradd runuser apt-get openssl ip iptables"],
+      ["For WireGuard or OpenVPN, check TUN on the foreign VPS. If you see TUN unavailable, ask the provider to enable it. Skip this check for Native reverse.",
+       "برای وایرگارد یا OpenVPN روی سرور خارج وضعیت TUN را بررسی کنید. اگر TUN unavailable دیدید از میزبان بخواهید آن را فعال کند. برای روش معکوس بومی نیازی به این بررسی نیست.",
+       "test -c /dev/net/tun && echo 'TUN available' || echo 'TUN unavailable'"],
+      ["Return to section 3 for DNS. After you confirm installation, Relaydesk adds missing method-specific tools such as Certbot, WireGuard tools or OpenVPN. If a package is unavailable, check your provider’s package repositories.",
+       "برای تنظیم دامنه به بخش ۳ برگردید. پس از تأیید نصب، هاب بسته‌های لازم برای روش انتخابی مانند Certbot، ابزارهای وایرگارد یا OpenVPN را در صورت نیاز نصب می‌کند. اگر بسته پیدا نشد، مخازن نرم‌افزاری را با میزبان بررسی کنید."]
+    ],
+    [
+      ["Optional · Run the Hub on a VPS","اختیاری · اجرای خود هاب روی سرور"],
+      ["Skip this if you use the website. These steps run the Linux app on one separate Debian 12+ or Ubuntu 24.04+ amd64 server without a desktop. Use an ordinary SSH account with sudo. Do not start the app as root.",
+       "اگر از سایت استفاده می‌کنید، این بخش را رد کنید. برای اجرای برنامه بدون محیط گرافیکی روی یک سرور جدا با دبیان ۱۲ یا اوبونتو ۲۴٫۰۴ به بالا و معماری amd64، با حساب معمولی دارای دسترسی sudo وارد شوید. خود برنامه را با root اجرا نکنید."],
+      ["On the Hub VPS, check for amd64 and a username other than root. If you only have root, ask the host to set up a regular account with SSH and sudo first.",
+       "روی سرور هاب باید amd64 و نامی غیر از root ببینید. اگر فقط root دارید ابتدا از میزبان یک حساب عادی با SSH و sudo بخواهید.",
+       "dpkg --print-architecture\nwhoami"],
+      ["Install the download tools on the Hub VPS. Enter your Linux account password if asked. Then download the package into your home folder.",
+       "روی سرور هاب ابزارهای دانلود را نصب کنید. اگر رمز خواست، رمز حساب لینوکس را بزنید. سپس فایل نصب را در پوشهٔ شخصی بگیرید.",
+       "sudo apt-get update && sudo apt-get install --no-remove ca-certificates curl coreutils\ncd ~ && curl -fL https://github.com/AmirNaderi1997/proxyHUB/releases/download/v2.0.0/relaydesk_2.0_amd64.deb -o relaydesk_2.0_amd64.deb"],
+      ["Verify the file. Continue only if the result ends in OK. If the download or verification fails, stop and download a fresh copy from the release page.",
+       "فایل را بررسی کنید. فقط اگر نتیجه به OK ختم شد ادامه دهید. اگر دانلود یا بررسی ناموفق بود، متوقف شوید و از صفحهٔ انتشار فایل تازه بگیرید.",
+       "echo 'b62b0e90fc88625cdef6fbab59d84ada40c6ee60a0a75255e7f5826e4b4708ae  relaydesk_2.0_amd64.deb' | sha256sum -c -"],
+      ["Install and launch the app. Keep this terminal open. Wait until it displays the local address. If port 8787 is already in use, do not stop another service. Use the hosted website instead.",
+       "برنامه را نصب و اجرا کنید. این پنجره را باز نگه دارید و صبر کنید تا آدرس محلی نمایش داده شود. اگر پورت ۸۷۸۷ اشغال است، سرویس دیگری را متوقف نکنید و از سایت استفاده کنید.",
+       "sudo apt-get install --no-remove ./relaydesk_2.0_amd64.deb && relaydesk"],
+      ["On your own computer, open a second Terminal window. Replace USER and HOST with your regular account name and the Hub server address. This opens a private path to the app. Keep it open. Do not expose port 8787 to the internet.",
+       "روی رایانهٔ خودتان پنجرهٔ دوم Terminal را باز کنید. به‌جای USER نام کاربر عادی و به‌جای HOST آدرس سرور هاب را بگذارید. این پنجره مسیر خصوصی ورود به برنامه را برقرار می‌کند. آن را باز بگذارید. پورت ۸۷۸۷ را روی اینترنت باز نکنید.",
+       "ssh -o ExitOnForwardFailure=yes -L 127.0.0.1:8787:127.0.0.1:8787 USER@HOST"],
+      ["Open this exact address in the browser on your computer. If your desktop already runs Relaydesk, quit that copy before starting the SSH connection.",
+       "آدرس زیر را در مرورگر رایانهٔ خودتان باز کنید. اگر رله‌دسک روی رایانه باز است پیش از اتصال SSH از نسخهٔ محلی خارج شوید.",
+       "http://127.0.0.1:8787"],
+      ["In the second SSH window, read the password privately. On the local page sign in as operator. Keep both windows open until deployment finishes. To stop the Hub, press Ctrl + C in the first window and type exit in the second.",
+       "در پنجرهٔ دوم SSH رمز را در محیط خصوصی بخوانید. در صفحهٔ محلی با نام operator وارد شوید. تا پایان نصب هر دو پنجره را باز بگذارید. برای توقف هاب در پنجرهٔ اول Ctrl + C و در پنجرهٔ دوم exit را بزنید.",
+       "cat ~/.local/share/relaydesk/operator-access.txt"]
     ]
   ];
   modal(tr("Setup guide", "راهنمای راه‌اندازی"),
     '<div class="manual">' +
     chapters.map(([title, ...steps], i) =>
-      `<details ${i ? "" : "open"}><summary><b>${tr(String(i+1), (i+1).toLocaleString("fa-IR"))}</b>${tr(...title)}</summary><ol>${steps.map(step => "<li>" + tr(...step) + "</li>").join("")}</ol></details>`
+      `<details ${i+1 === chapter ? "open" : ""}><summary><b>${tr(String(i+1), (i+1).toLocaleString("fa-IR"))}</b>${tr(...title)}</summary><ol>${steps.map(([en, fa, command]) => `<li>${tr(en, fa)}${command ? `<code class="command" dir="ltr">${esc(command)}</code>` : ""}</li>`).join("")}</ol></details>`
     ).join("") + "</div>");
   const toggle = document.createElement("button");
   toggle.className = "guide-lang";
@@ -124,4 +205,5 @@ function openGuide() {
   };
   $("#modal-title").after(toggle);
   $("#modal").scrollTop = 0;
+  if (chapter > 1) $(".manual details[open]").scrollIntoView({block:"start"});
 }

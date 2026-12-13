@@ -1,5 +1,6 @@
 "use strict";
-let account = "", csrf = "",
+const operatorPage = location.pathname === "/operator/login";
+let csrf = "",
   review = "",
   poll,
   epoch = 0,
@@ -57,11 +58,9 @@ function render(html, active = "new") {
   $("header").innerHTML =
     `<nav><div class="brand" dir="ltr"><img width="37" src="/static/mark.svg" alt="">Relaydesk</div>
  ${csrf ? `<div id="nav"><button id="new">${icon("plus")}${tr("New tunnel", "تونل جدید")}</button><button id="history">${icon("history")}${tr("Deployments", "سوابق نصب")}</button></div>` : ""}
- ${account === "operator" ? `<button id="invite">${icon("plus")}${tr("Invite","دعوت")}</button>` : ""}
  <div class="langs" dir="ltr"><button data-lang="en">EN</button><button data-lang="fa">فارسی</button></div>
  <button id="help" ${label("Guide", "راهنما")}>${icon("help")}${tr("Guide","راهنما")}</button>
  ${csrf ? `<button id="logout" ${label("Sign out", "خروج")}>${icon("exit")}</button>` : ""}</nav>`;
-  if ($("#invite")) $("#invite").onclick = inviteUser;
   $("#get-app").hidden = !!csrf;
   view.innerHTML = html;
   localize();
@@ -85,7 +84,8 @@ function render(html, active = "new") {
         localize();
       }),
   );
-  $("#help").onclick = openGuide;
+  $("#help").onclick = () => openGuide();
+  all("[data-desktop]").forEach(b => b.onclick = () => openGuide(Number(b.dataset.desktop)));
   all(".reveal").forEach(
     (b) =>
       (b.onclick = () => {
@@ -107,21 +107,24 @@ const secret = (n, title) =>
   `<label class="secret">${title}<span><input type="password" id="${n}" name="${n.split("-").pop()}" required autocomplete="${csrf ? "off" : "current-password"}" dir="ltr" placeholder="••••••••"><button class="reveal" type="button" ${label("Show or hide password", "نمایش یا مخفی کردن رمز")}>${icon("eye")}</button></span></label>`;
 function enter(s) {
   csrf = s.csrf || "";
-  account = s.username || "";
+  if (operatorPage && csrf && s.username !== "operator") {
+    login();
+    return;
+  }
   csrf ? setup() : login();
 }
 function login(signup = false) {
-  csrf = account = review = "";
+  csrf = review = "";
   remember = {};
   const title = signup ? tr("Create account", "ساخت حساب") : tr("Sign in", "ورود");
   render(`<section class="login"><div class="art"><h1>${tr("Two servers.", "دو سرور.")}<br>${tr("One private route.", "یک مسیر خصوصی.")}</h1></div>
-  <form><h2>${signup ? title : tr("Welcome back", "خوش آمدید")}</h2>
-  <p>${signup ? tr("Ask your operator for a one-time invitation. Use 3–32 English letters, numbers, underscores or hyphens.", "از مدیر کد دعوت یک‌بارمصرف بگیرید. برای نام کاربری از ۳ تا ۳۲ حرف انگلیسی، عدد، زیرخط یا خط تیره استفاده کنید.") : tr("Sign in to your Relaydesk workspace.", "وارد فضای کاری رله‌دسک شوید.")}</p>
-  <label>${tr("Username","نام کاربری")}<input dir="ltr" id="username" name="username" required pattern="[A-Za-z0-9_\\-]{3,32}" maxlength="32" autocomplete="username" autocapitalize="off" spellcheck="false" ${signup ? "" : 'placeholder="operator"'}></label>
-  ${signup ? `<label>${tr("Invitation code","کد دعوت")}<input dir="ltr" id="invite-code" required maxlength="128" type="password" autocomplete="one-time-code"></label>` : ""}
+  <form><h2>${operatorPage ? tr("Operator sign-in","ورود مدیر") : signup ? title : tr("Welcome back", "خوش آمدید")}</h2>
+  <p>${signup ? tr("Use 3–32 English letters, numbers, underscores or hyphens.", "برای نام کاربری از ۳ تا ۳۲ حرف انگلیسی، عدد، زیرخط یا خط تیره استفاده کنید.") : tr("Sign in to your Relaydesk workspace.", "وارد فضای کاری رله‌دسک شوید.")}</p>
+  <label>${tr("Username","نام کاربری")}<input dir="ltr" id="username" name="username" required pattern="[A-Za-z0-9_\\-]{3,32}" maxlength="32" autocomplete="username" autocapitalize="off" spellcheck="false" ${operatorPage ? 'value="operator" readonly' : ""}></label>
   ${secret("password",signup ? tr("Password · 16 characters minimum","رمز عبور · دست‌کم ۱۶ نویسه") : tr("Password", "رمز عبور"))}
   <button class="primary">${title}${icon("arrow")}</button>
-  <button type="button" class="auth-switch">${signup ? tr("Already registered? Sign in","حساب دارید؟ وارد شوید") : tr("Have an invitation? Create account","کد دعوت دارید؟ حساب بسازید")}</button>
+  ${operatorPage ? "" : `<button type="button" class="auth-switch">${signup ? tr("Already registered? Sign in","حساب دارید؟ وارد شوید") : tr("Create account","ساخت حساب")}</button>`}
+  <a class="account-route" href="${operatorPage ? "/" : "/operator/login"}">${operatorPage ? tr("Back to user sign-in","بازگشت به ورود کاربران") : tr("Operator sign-in","ورود مدیر")}</a>
   </form></section>`);
   const password = $("#password");
   password.maxLength = 256;
@@ -129,30 +132,11 @@ function login(signup = false) {
     password.minLength = 16;
     password.autocomplete = "new-password";
   }
-  $(".auth-switch").onclick = () => login(!signup);
+  if (!operatorPage) $(".auth-switch").onclick = () => login(!signup);
   action($("form"), async () => {
     const body = { username: $("#username").value.trim(), password: password.value };
-    if (signup) body.code = $("#invite-code").value.trim();
-    enter(await api(signup ? "signup" : "login", body));
+    enter(await api(operatorPage ? "operator/login" : signup ? "signup" : "login", body));
   }, "submit");
-}
-function inviteUser() {
-  modal(tr("Invite a user","دعوت کاربر"),
-    `<p>${tr("Invite only people you trust to install software on servers they manage. They get a separate workspace. Send the code privately. It works once and expires in 24 hours.", "فقط افراد قابل اعتماد را برای نصب نرم‌افزار روی سرورهای خودشان دعوت کنید. هر کاربر فضای مستقلی دارد. کد را خصوصی بفرستید. کد یک‌بارمصرف است و پس از ۲۴ ساعت منقضی می‌شود.")}</p>
-     <code id="new-code" hidden></code><button class="primary" id="generate">${tr("Generate invitation","ساخت کد دعوت")}</button>`);
-  const dialog = $("#modal"), button = $("#generate");
-  dialog.onclose = () => { dialog.innerHTML = ""; dialog.onclose = null; };
-  action(button, async () => {
-    const result = await api("invitations", {});
-    if (!button.isConnected) return;
-    $("#new-code").textContent = result.code;
-    $("#new-code").hidden = false;
-    button.textContent = t("Copy code","کپی کد");
-    button.onclick = async () => {
-      await navigator.clipboard.writeText(result.code);
-      button.textContent = t("Copied","کپی شد");
-    };
-  });
 }
 function banner(title, info, n = 0) {
   return (

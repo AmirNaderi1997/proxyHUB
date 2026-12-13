@@ -197,32 +197,29 @@ def create_app(directory=None, password=None, origins=None):
         except HTTPException:
             return {'authenticated': False}
 
-    @app.post('/api/invitations')
-    def invite(request: Request):
-        _, user = session(request, True)
-        if user['username'] != 'operator':
-            raise HTTPException(403, 'Operator access required.')
-        return {'code': state.accounts.invite()}
-
+    @app.post('/api/operator/login')
     @app.post('/api/signup')
     @app.post('/api/login')
     async def login(request: Request):
-        signup = request.url.path == '/api/signup'
+        route = request.scope['route'].path
+        signup = route == '/api/signup'
+        operator = route == '/api/operator/login'
         try:
             payload = await request.json()
             if not isinstance(payload, dict):
                 raise ValueError()
-            name = username(payload.get('username', '' if signup else 'operator'))
+            name = username(payload.get('username', 'operator' if operator else ''))
             supplied = payload.get('password', '')
-            code = payload.get('code', '')
-            if not isinstance(supplied, str) or len(supplied) > 256 or not isinstance(code, str):
+            if not isinstance(supplied, str) or len(supplied) > 256:
                 raise ValueError()
             supplied.encode()
-            code.encode()
-            if signup and (len(supplied) < 16 or len(code) > 128):
+            if signup and len(supplied) < 16:
                 raise ValueError()
         except (ValueError, RecursionError):
             raise HTTPException(400, 'Check your username and password length.') from None
+
+        if not signup and operator != (name == 'operator'):
+            raise HTTPException(401, 'Incorrect username or password.')
 
         # Bound concurrent memory use and keep one username from locking out others.
         async with auth_gate:
@@ -232,13 +229,13 @@ def create_app(directory=None, password=None, origins=None):
             if len(state.login_attempts) >= 100 or sum(k == key for _, k in state.login_attempts) >= 5:
                 raise HTTPException(429, 'Too many sign-in attempts. Try again in five minutes.')
             if signup:
-                ok = await asyncio.to_thread(state.accounts.register, name, supplied, code)
+                ok = await asyncio.to_thread(state.accounts.register, name, supplied)
             else:
                 ok = await asyncio.to_thread(state.accounts.verify, name, supplied)
             if not ok:
                 state.login_attempts.append((time.monotonic(), key))
                 if signup:
-                    raise HTTPException(400, 'Check the invitation or choose another username.')
+                    raise HTTPException(400, 'Choose another username.')
                 raise HTTPException(401, 'Incorrect username or password.')
             state.login_attempts = [(at, k) for at, k in state.login_attempts if k != key]
         token = secrets.token_urlsafe(32)
@@ -399,6 +396,7 @@ def create_app(directory=None, password=None, origins=None):
         return Response('\n'.join(lines), media_type='text/plain',
                         headers={'Content-Disposition': 'attachment; filename="relaydesk-access.txt"'})
 
+    @app.get('/operator/login')
     @app.get('/')
     def index():
         return FileResponse(HERE / 'static/index.html')

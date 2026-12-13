@@ -1,10 +1,9 @@
-"""One local SQLite database per Hub. Only digests are retained for invitations."""
+"""One local SQLite database per Hub."""
 from contextlib import closing
 import hashlib
 import hmac
 import os
 import re
-import secrets
 import sqlite3
 import time
 
@@ -20,10 +19,6 @@ def derive(password, salt):
                           maxmem=64 * 1024 * 1024, dklen=32)
 
 
-def digest(code):
-    return hashlib.sha256(code.encode()).digest()
-
-
 class Accounts:
     def __init__(self, path, initial):
         self.path = path
@@ -33,8 +28,6 @@ class Accounts:
                 CREATE TABLE IF NOT EXISTS users (
                     name TEXT PRIMARY KEY, salt BLOB NOT NULL, verifier BLOB NOT NULL,
                     created INTEGER NOT NULL);
-                CREATE TABLE IF NOT EXISTS invitations (
-                    digest BLOB PRIMARY KEY, expires INTEGER NOT NULL);
             """)
             if not db.execute("SELECT 1 FROM users WHERE name='operator'").fetchone():
                 if not initial or len(initial) < 16:
@@ -57,20 +50,11 @@ class Accounts:
         salt, expected = row or self.dummy
         return hmac.compare_digest(derive(password, salt), expected) and row is not None
 
-    def invite(self):
-        code = secrets.token_urlsafe(24)
-        with closing(self.connect()) as db, db:
-            db.execute('DELETE FROM invitations WHERE expires <= ?', (time.time(),))
-            db.execute('INSERT INTO invitations VALUES (?, ?)', (digest(code), int(time.time()) + 86400))
-        return code
-
-    def register(self, name, password, code):
+    def register(self, name, password):
+        if username(name) == 'operator':
+            return False
         try:
             with closing(self.connect()) as db, db:
-                used = db.execute('DELETE FROM invitations WHERE digest=? AND expires>?',
-                                  (digest(code), time.time()))
-                if not used.rowcount:
-                    return False
                 self.insert(db, name, password)
             return True
         except sqlite3.IntegrityError:
