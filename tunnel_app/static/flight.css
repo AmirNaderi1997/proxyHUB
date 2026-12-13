@@ -62,21 +62,6 @@ body.guest { background:#0c0921; color:#f9f8ff; }
 .back-home { position:absolute; inset-inline-end:14px; top:14px; }
 #cinema { padding:0; width:min(94vw,70dvh,600px); overflow:hidden; border-radius:24px; background:#171336; color:white; }
 #cinema:modal { max-height:94dvh; }
-#cinema[open]:not(:modal) {
-  position:static;
-  margin:0;
-  margin-inline-start:auto;
-  width:min(38%,440px);
-  max-height:none;
-  border:1px solid #ffffff47;
-  box-shadow:0 24px 70px #08051db0;
-}
-#cinema:not(:modal) .end-film { display:none; }
-.guest #view:has(.flight-copy:not([hidden])):before {
-  filter:blur(12px) brightness(.53);
-  transform:scale(1.06);
-}
-[dir=rtl] .guest #view:has(.flight-copy:not([hidden])):before { transform:scale(-1.06,1.06); }
 #cinema .art { width:100%; }
 #cinema .end-film { position:absolute; bottom:10px; right:10px; background:#161432; color:white; border:1px solid #ffffff55; border-radius:50%; padding:10px; }
 dialog:not(#cinema) { color:var(--ink); }
@@ -130,7 +115,54 @@ body:not(.guest) .card { box-shadow:0 8px 26px #22135208; border-radius:20px; }
 @media(max-width:370px) {
   .guest .brand img,.watch small { display:none; }
 }
+
+/* Match the artwork's coordinate system at both breakpoints. */
+dialog::backdrop { backdrop-filter:none; }
+.flight-motion {
+  position:absolute; inset:0; width:100%; height:100%;
+  pointer-events:none; z-index:-1;
+}
+[dir=rtl] .flight-motion { transform:scaleX(-1); }
+.flight-motion .packet {
+  stroke-dasharray:3 997; stroke-width:9; stroke-linecap:round;
+  animation:send-packet 5s infinite;
+}
+.flight-motion .return { stroke:#ffda8b; animation-delay:2.4s; opacity:0; }
+.flight-motion .beacon { stroke-width:4; animation:broadcast 2.5s ease-out infinite; }
+.flight-motion .echo { animation-delay:1.2s; }
+.flight:not(.running) .flight-motion *,body:has(dialog:modal) .flight-motion * { animation-play-state:paused; }
+@keyframes send-packet {
+  0%,55%,100% { opacity:0; stroke-dashoffset:0; }
+  6% { opacity:1; }
+  44% { opacity:1; }
+  50% { opacity:0; stroke-dashoffset:-995; }
+}
+@keyframes broadcast { from { r:10px; opacity:.95; } to { r:58px; opacity:0; } }
+.route-preview { display:flex; align-items:start; gap:14px; margin-top:32px; width:min(88%,410px); }
+.motion-toggle {
+  background:#16112b; border:1px solid #ffffff50; color:white;
+  width:40px; height:40px; flex:none; border-radius:50%;
+}
+.route-steps { flex:1; min-width:0; }
+.route-caption { display:flex; align-items:center; gap:9px; font-size:14px; font-weight:650; color:#fff; }
+.route-caption svg { color:#7dfade; }
+.route-track { display:flex; gap:6px; }
+.route-track button { padding:0; min-height:30px; flex:1; }
+.route-track button:before { content:""; width:100%; height:3px; border-radius:5px; background:#ffffff56; }
+.route-track button[aria-pressed=true]:before,.route-track button:hover:before { background:#7dfade; }
+.route-track button:hover { background:none; }
 @media(max-width:850px) {
-  .flight:has(.flight-copy:not([hidden])) { flex-direction:column; padding-bottom:36px; gap:30px; }
-  #cinema[open]:not(:modal) { width:min(100%,390px); margin:auto; }
+  .flight-motion { inset:auto 0 0 auto; height:min(86vw,440px); width:182%; max-width:none; }
+  [dir=rtl] .flight-motion { inset:auto auto 0 0; }
+  .route-preview { margin:22px auto 0; width:min(100%,390px); text-align:start; gap:10px; }
+  .route-caption { font-size:13px; min-height:40px; }
+  .route-track { margin-top:-6px; }
+}
+/* A reduced-motion visitor can explicitly opt in with Play. */
+@media(prefers-reduced-motion:reduce) {
+  .flight-motion .packet { animation-duration:5s !important; animation-iteration-count:infinite !important; }
+  .flight-motion .beacon { animation-duration:2.5s !important; animation-iteration-count:infinite !important; }
+}
+@media(min-width:851px) and (max-width:1100px) {
+  .route-caption { min-height:44px; }
 }
