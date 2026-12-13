@@ -219,6 +219,12 @@ main {
   align-self: center;
 }
 .art video { width: 100%; height: 100%; display: block; object-fit: contain; }
+.login::before { content:""; position:absolute; inset:12px; border:1px solid #ffffff80; border-radius:21px; pointer-events:none; z-index:2; }
+.signal-rail { display:flex; justify-content:center; gap:9px; flex-wrap:wrap; margin:4px auto 16px; }
+.signal-rail span { display:flex; align-items:center; gap:7px; padding:7px 11px; border:1px solid #dcd7f0; border-radius:99px; background:#ffffff9e; color:#514a73; font-size:12px; }
+.signal-rail i { width:7px; height:7px; display:block; border-radius:50%; background:#4ddec8; box-shadow:0 0 0 4px #4ddec822; }
+.signal-rail span:nth-child(2) i { background:#ffad70; box-shadow:0 0 0 4px #ffad7022; }
+.signal-rail span:nth-child(3) i { background:#8b71f2; box-shadow:0 0 0 4px #8b71f222; }
 .art h1 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 .tour-control {
   position: absolute;
@@ -968,6 +974,10 @@ dialog .guide-lang { margin-inline-start: auto; color: var(--purple); background
   .downloads a.source small { display:none; }
   .downloads small { font-size:11px; }
   .guest nav { width:95%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior:auto !important; transition-duration:.01ms !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; }
+  .signal-rail { margin-inline: 8px; }
 }
 .login form > label + label { margin-top:14px; }
 @media (max-width: 470px) {
