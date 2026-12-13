@@ -213,18 +213,28 @@ main {
     0 1px 5px #2719510b;
 }
 .art {
-  background: #211654 url(landscape.webp) center center/cover;
-  aspect-ratio: 1000/1240;
-  padding: 10%;
+  position: relative;
+  background: #171336;
+  aspect-ratio: 600 / 744;
+  align-self: center;
+}
+.art img { width: 100%; height: 100%; display: block; object-fit: contain; }
+.art h1 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.tour-control {
+  position: absolute;
+  left: 52%;
+  top: 7.3%;
+  transform: translate(-50%, -50%);
   color: white;
+  background: #ffffff19;
+  border: 1px solid #ffffff44;
+  border-radius: 24px;
+  min-height: 34px;
+  padding: 5px 12px;
+  font-size: clamp(11px, 1.45vw, 13px);
+  white-space: nowrap;
 }
-.art h1 {
-  font-size: clamp(31px, 3.55vw, 47px);
-  line-height: 1.16;
-  font-weight: 700;
-  letter-spacing: -1.9px;
-  text-shadow: 0 2px 14px #15095560;
-}
+.tour-control:focus-visible { outline: 3px solid white; }
 .login form {
   align-self: center;
   padding: 11% 13%;
@@ -760,24 +770,6 @@ li time {
     max-width: 470px;
     border-radius: 20px;
   }
-  .art {
-    aspect-ratio: auto;
-    background-position: center 38%;
-    height: clamp(205px, 60vw, 269px);
-    padding: 6%;
-    position: relative;
-    isolation: isolate;
-  }
-  .art:before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(#171342aa, transparent 65%);
-  }
-  .art h1 {
-    font-size: 25px;
-  }
   .login .symbol {
     display: none;
   }
@@ -883,15 +875,9 @@ li time {
   white-space: nowrap;
 }
 @media (min-width: 731px) {
-  .art h1 {
-    font-size: clamp(26px, 3.8vw, 42px);
-  }
   .login {
     max-width: min(1010px, calc(100svh * 1.28));
     min-width: min(810px, 100%);
-  }
-  .art {
-    min-height: 100%;
   }
 }
 @media (max-height: 820px) and (min-width: 731px) {
@@ -902,17 +888,12 @@ li time {
     padding-bottom: 35px;
     min-height: calc(100svh - 76px);
   }
-  .art h1 {
-    font-size: clamp(26px, 3.6vw, 36px);
-  }
 }
+.login { background: linear-gradient(to right, #171336 50%, white 50%); }
+[dir="rtl"] .login { background: linear-gradient(to left, #171336 50%, white 50%); }
 @media (max-width: 730px) {
-  .art h1 {
-    font-size: 22px;
-  }
-  .art {
-    background-position: center 31%;
-  }
+  .login, [dir="rtl"] .login { background: white; }
+  .art { width: 100%; }
 }
 @media (min-width: 731px) {
   .art {
@@ -984,3 +965,6 @@ dialog .guide-lang { margin-inline-start: auto; color: var(--purple); background
 .desktop-guides button { color:var(--purple); min-height:40px; font-size:13px; }
 #get-app .notes { margin-top:4px; }
 .manual .command { display:block; direction:ltr; text-align:left; user-select:all; white-space:pre-wrap; margin:9px 0; }
+.manual .copy-command { background:var(--soft); color:var(--purple); min-height:34px; padding:5px 12px; }
+.manual .command { overflow-wrap:anywhere; padding:12px; border-radius:10px; background:#f4f3fc; font-size:13px; line-height:1.55; }
+.desktop-guides button[data-desktop="16"] { background:var(--soft); }

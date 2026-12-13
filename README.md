@@ -4,7 +4,13 @@
 
 [Open the web Hub](https://proxy.nsip.cam/) · [Download for macOS](https://github.com/AmirNaderi1997/proxyHUB/releases/download/v2.0.0/Relaydesk-2.0-macOS-arm64.zip) · [Download for Debian & Ubuntu](https://github.com/AmirNaderi1997/proxyHUB/releases/download/v2.0.0/relaydesk_2.0_amd64.deb) · [Install notes and checksums](https://github.com/AmirNaderi1997/proxyHUB/releases/tag/v2.0.0)
 
-![Relaydesk sign-in screen and desktop downloads](docs/relaydesk.png)
+**Install from a public repository** · [APT for Debian & Ubuntu](#public-apt-repository) · [Homebrew for Mac](#homebrew-on-apple-silicon) · [Build your first tunnel](https://proxy.nsip.cam/?guide=connect)
+
+<p align="center">
+  <img src="tunnel_app/static/tour.gif" width="460" alt="Relaydesk in 60 seconds. Connect two servers, verify SSH fingerprints and select a VLESS subscription or a VPN profile.">
+</p>
+
+<p align="center"><a href="tunnel_app/static/tour-fa.gif">تماشای راهنمای یک‌دقیقه‌ای فارسی</a> · <a href="https://proxy.nsip.cam/?guide=connect&amp;lang=fa">راهنمای ساخت اولین تونل</a></p>
 
 ## Choose where to run it
 
@@ -15,7 +21,7 @@
 | Debian 12+ and Ubuntu 24.04+ | One amd64 package. Launch **Relaydesk Hub** or run `relaydesk` as a regular user. |
 | Self-hosted | Run the source or Docker setup below. The first username is `operator`. |
 
-Accounts are local to each installation. Use **Guide** for desktop installation (11–12), VPS prerequisites (13) and optional remote Hub installation (14). The published 2.0 desktop packages retain their original local account flow. Desktop builds omit two optional transport binaries.
+Accounts are local to each installation. Open the [Homebrew guide](https://proxy.nsip.cam/?guide=homebrew) or [APT guide](https://proxy.nsip.cam/?guide=apt) before signing in. The published 2.0 desktop packages retain their original local account flow. Desktop builds omit two optional transport binaries.
 
 If Relaydesk helped you, star this repository to find it again. Report reproducible issues with the OS, client and step number. Keep real hostnames, passwords, private keys, QR codes and links out of reports.
 
@@ -23,7 +29,9 @@ If Relaydesk helped you, star this repository to find it again. Report reproduci
 
 ## راهنمای فارسی
 
-برای ثبت‌نام در سایت «ساخت حساب» را بزنید و نام کاربری و رمز عبور را وارد کنید. برای نصب روی سرور به بخش‌های ۱۳ و ۱۴ راهنما بروید. حساب نسخهٔ محلی از سایت جداست. برای خواندن راهنما نیازی به ورود ندارید. برنامه را اجرا کنید، «فارسی» و سپس «راهنما» را بزنید. اگر لینک اشتراک، کد QR یا فایل دارید، بخش ۷ یا ۸ را بخوانید. برای ساخت اتصال جدید از بخش ۱ شروع کنید. اطلاعات ورود به سرور و لینک اشتراک را در گیت‌هاب منتشر نکنید.
+هاب را فقط یک بار نصب کنید. برای نصب روی یکی از سرورهای ایران یا خارج [راهنمای APT](https://proxy.nsip.cam/?guide=apt&lang=fa) و برای مک [راهنمای Homebrew](https://proxy.nsip.cam/?guide=homebrew&lang=fa) را باز کنید. اگر از سایت استفاده می‌کنید، نصب لازم نیست. حساب‌های محلی و سایت جدا هستند.
+
+[راهنمای اولین تونل](https://proxy.nsip.cam/?guide=connect&lang=fa) از تنظیم دامنه تا دریافت لینک و کد QR برای V2Box یا فایل WireGuard و OpenVPN همراه شماست. رمز، کلید خصوصی، فایل اتصال یا لینک اشتراک را در گیت‌هاب منتشر نکنید.
 
 </div>
 
@@ -35,9 +43,13 @@ Install from the [project tap](https://github.com/AmirNaderi1997/homebrew-relayd
 brew install --cask AmirNaderi1997/relaydesk/relaydesk-hub
 ```
 
+Open **Relaydesk Hub** in Applications. If macOS blocks launch, keep your security settings in place and use the [web Hub](https://proxy.nsip.cam/). No GitHub login is needed to download the cask.
+
 ## Public APT repository
 
-On Debian 12+ or Ubuntu 24.04+ (amd64), add the [signed Relaydesk repository](https://amirnaderi1997.github.io/relaydesk-apt/) once. The repository is maintained by this project. See section 15 of the bilingual web guide for step-by-step instructions.
+On Debian 12+ or Ubuntu 24.04+ (amd64), add the [signed Relaydesk repository](https://amirnaderi1997.github.io/relaydesk-apt/) once. The repository is maintained by this project. Use a regular account with sudo. The [illustrated product tour and bilingual guide](https://proxy.nsip.cam/?guide=apt) are public.
+
+Install the Hub **once**. Either VPS works if it can reach GitHub Pages and both public SSH addresses, including its own. Otherwise use a separate trusted machine. In Terminal, connect with `ssh USER@HOST` using your chosen account and server. Skip SSH for a desktop install. Confirm `dpkg --print-architecture` prints `amd64`, then run the following in that terminal.
 
 ```sh
 sudo apt-get update && sudo apt-get install -y ca-certificates wget
@@ -55,7 +67,28 @@ sudo apt-get update && sudo apt-get install -y ca-certificates wget
 )
 ```
 
-Launch with `relaydesk` as a regular user. For later upgrades, run `sudo apt update && sudo apt install --only-upgrade relaydesk`.
+Run `relaydesk` without sudo and leave it running. On a VPS, open a **second terminal on your own computer**. Replace USER and HOST with the same account and VPS used above. Leave this connection open too. Keep port 8787 private.
+
+```sh
+ssh -o ExitOnForwardFailure=yes -L 127.0.0.1:8787:127.0.0.1:8787 USER@HOST
+```
+
+In that second SSH session (or a second local terminal on a Linux desktop), run `cat ~/.local/share/relaydesk/operator-access.txt` privately. Open http://127.0.0.1:8787 in your computer’s browser and sign in as **operator** with the generated password. For later upgrades, wait for deployments to finish and run `sudo apt update && sudo apt install --only-upgrade relaydesk`.
+
+## From two servers to your first connection
+
+1. Take snapshots. In your DNS panel create one DNS-only A record per server. Check sections 2–4 and 13 of the [web guide](https://proxy.nsip.cam/?guide=connect) for server and certificate requirements.
+2. Select **New tunnel → Tunnel method**. Enter each server’s public IPv4, SSH port, connected domain and root SSH credentials. Use only a Hub you trust with those credentials.
+3. Choose **Review servers** and compare both SSH fingerprints with the provider consoles. If both match, tick the confirmation and select **Deploy tunnel** once. Relaydesk chooses available ports. Wait for **Tunnel ready**.
+
+| Method | What to import |
+| --- | --- |
+| Native reverse or BackPack | In V2Box, add the HTTPS subscription URL or scan its QR. Refresh to see five domain-based VLESS profiles. |
+| Native + BackPack | Add both subscriptions. Each has five profiles for the same five device identities. Enable hourly refresh for rotation. |
+| WireGuard | Choose **Download profile**, then import the `.conf` file with **Add tunnel** in WireGuard. |
+| OpenVPN TCP or UDP | Choose **Download profile**, then select **Import Profile → File** in OpenVPN Connect and choose the `.ovpn` file. |
+
+Connect and test a familiar site. Save your results privately. Find them again in **Deployments** on the same Hub. After deployment, sign out, stop the Hub with Ctrl+C and close both SSH sessions.
 
 ## Alternative manual download on a Debian or Ubuntu VPS
 

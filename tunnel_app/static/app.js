@@ -82,6 +82,7 @@ function render(html, active = "new") {
         lang = b.dataset.lang;
         localStorage.setItem("relaydesk.language", lang);
         localize();
+        localizeTour();
       }),
   );
   $("#help").onclick = () => openGuide();
@@ -113,11 +114,18 @@ function enter(s) {
   }
   csrf ? setup() : login();
 }
+function localizeTour() {
+  const img = $(".art img");
+  if (img) img.src = "/static/" + t("tour.", "tour-fa.") + img.dataset.format;
+}
 function login(signup = false) {
   csrf = review = "";
   remember = {};
   const title = signup ? tr("Create account", "ساخت حساب") : tr("Sign in", "ورود");
-  render(`<section class="login"><div class="art"><h1>${tr("Two servers.", "دو سرور.")}<br>${tr("One private route.", "یک مسیر خصوصی.")}</h1></div>
+  render(`<section class="login"><div class="art">
+  <img width="600" height="744" alt="">
+  <button type="button" class="tour-control"></button>
+  <h1>${tr("Two servers.", "دو سرور.")}<br>${tr("One private route.", "یک مسیر خصوصی.")}</h1></div>
   <form><h2>${operatorPage ? tr("Operator sign-in","ورود مدیر") : signup ? title : tr("Welcome back", "خوش آمدید")}</h2>
   <p>${signup ? tr("Use 3–32 English letters, numbers, underscores or hyphens.", "برای نام کاربری از ۳ تا ۳۲ حرف انگلیسی، عدد، زیرخط یا خط تیره استفاده کنید.") : tr("Sign in to your Relaydesk workspace.", "وارد فضای کاری رله‌دسک شوید.")}</p>
   <label>${tr("Username","نام کاربری")}<input dir="ltr" id="username" name="username" required pattern="[A-Za-z0-9_\\-]{3,32}" maxlength="32" autocomplete="username" autocapitalize="off" spellcheck="false" ${operatorPage ? 'value="operator" readonly' : ""}></label>
@@ -126,6 +134,15 @@ function login(signup = false) {
   ${operatorPage ? "" : `<button type="button" class="auth-switch">${signup ? tr("Already registered? Sign in","حساب دارید؟ وارد شوید") : tr("Create account","ساخت حساب")}</button>`}
   <a class="account-route" href="${operatorPage ? "/" : "/operator/login"}">${operatorPage ? tr("Back to user sign-in","بازگشت به ورود کاربران") : tr("Operator sign-in","ورود مدیر")}</a>
   </form></section>`);
+  const tour = $(".art img");
+  const control = $(".tour-control");
+  function showTour(play) {
+    tour.dataset.format = play ? "gif" : "webp";
+    localizeTour();
+    control.innerHTML = play ? tr("■ Stop tour", "■ توقف نمایش") : tr("▶ Play 60s", "▶ پخش ۶۰ ثانیه");
+    control.onclick = () => showTour(!play);
+  }
+  showTour(!matchMedia("(prefers-reduced-motion: reduce)").matches && !navigator.connection?.saveData);
   const password = $("#password");
   password.maxLength = 256;
   if (signup) {
@@ -450,4 +467,10 @@ function access(j) {
   );
 }
 localize();
-api("session").then(enter).catch(error);
+api("session").then(session => {
+  const query = new URLSearchParams(location.search);
+  const chapter = new Map([["homebrew", 11], ["apt", 15], ["connect", 16]]).get(query.get("guide"));
+  if (chapter && query.get("lang") === "fa" && !operatorPage) lang = "fa";
+  enter(session);
+  if (chapter && !operatorPage) openGuide(chapter);
+}).catch(error);
