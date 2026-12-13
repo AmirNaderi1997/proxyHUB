@@ -27,6 +27,24 @@ If Relaydesk helped you, star this repository to find it again. Report reproduci
 
 </div>
 
+## Homebrew on Apple silicon
+
+Install from the [project tap](https://github.com/AmirNaderi1997/homebrew-relaydesk) on macOS 14 or newer. This is the same unnotarized app as the ZIP.
+
+```sh
+brew install --cask AmirNaderi1997/relaydesk/relaydesk-hub
+```
+
+## Download on a Debian or Ubuntu VPS
+
+For an amd64 server, use the commands below from your regular SSH account. Continue only after the checksum passes. See section 14 in the web guide for installation and private browser access.
+
+```sh
+sudo apt-get update && sudo apt-get install --no-remove ca-certificates wget coreutils
+cd ~ && wget -O relaydesk_2.0_amd64.deb https://github.com/AmirNaderi1997/proxyHUB/releases/download/v2.0.0/relaydesk_2.0_amd64.deb
+echo 'b62b0e90fc88625cdef6fbab59d84ada40c6ee60a0a75255e7f5826e4b4708ae  relaydesk_2.0_amd64.deb' | sha256sum -c -
+```
+
 ## Run locally
 
 Use Python 3.12 or 3.13 on Linux or macOS with venv and pip installed. Run these commands from the repository root.
